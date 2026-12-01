@@ -1,6 +1,31 @@
+# Dependencies
 node_modules
+/.pnp
+.pnp.js
+
+# Testing
+/coverage
+
+# Next.js
+/.next/
+/out/
+
+# Production
+/build
 dist
-dist-ssr
-*.local
-.vscode
+
+# Misc
 .DS_Store
+*.pem
+
+# Local env files - NEVER COMMIT SECRETS
+.env*.local
+.env
+!.env.example
+
+# Vercel
+.vercel
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts

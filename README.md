@@ -1,67 +1,56 @@
-# Moventa 🇲🇽 — Hackatón México 2026
+# Tramo 🇲🇽 — Cotizaciones por etapas y cobros CoDi
 
-Plataforma inteligente de gestión comercial y cobros inmediatos con **CoDi (Banxico)** para pequeños negocios y comercios en México.
+Herramienta creada para el **Hackatón México 2026 de Pey (pey.build)** con el tema *"Construye nuevas formas de pagar en México"*.
 
----
-
-## 🎨 Inspiración Visual y Diseño
-El diseño de **Moventa** está inspirado en la referencia visual moderna y minimalista de la carpeta `desing`:
-- **Estilo**: Minimalista, limpio y moderno con contrastes elegantes en blanco, gris neutro y negro carbón (`#121316`).
-- **Contenedores**: Esquinas redondeadas (`rounded-3xl`), sombras suaves difusas (`shadow-soft`) y paneles flotantes tipo cápsula (*pill navigation*).
-- **Tipografía**: Plus Jakarta Sans, optimizada para legibilidad y profesionalismo.
-- **Experiencia**: Lenguaje 100% amigable y libre de tecnicismos para que dueños de tienditas, cafeterías, talleres y pequeños negocios entiendan sus finanzas de un vistazo.
+**Tramo** permite a especialistas de oficios y servicios (herreros, carpinteros, albañiles, electricistas, técnicos) cotizar en etapas, documentar el avance con fotos y recibir pagos inmediatos vía **CoDi (Pey API)** directo a su cuenta bancaria, sin intermediarios ni retenciones.
 
 ---
 
-## 🚀 Funcionalidades Principales Implementadas
+## 🎨 Diseño y Arquitectura
 
-### 1. Panel de Inicio (Dashboard Principal)
-- **Tarjetas de métricas clave**:
-  - *Ventas del día* con comparativa porcentual frente al día anterior.
-  - *Pagos recibidos* (cobros confirmados por CoDi y transferencias).
-  - *Pagos pendientes* (cuentas por cobrar con alerta visual).
-  - *Pedidos activos* por entregar o preparar hoy.
-- **Gráfica de ritmo de ventas**:
-  - Selector interactivo de periodos: **Día**, **Semana**, **Mes**, **Año**.
-  - Curva suave con gradiente y desglose en tiempo real de métodos de pago (CoDi sin comisión, Efectivo, Tarjeta).
-- **Tarjeta destacada Terminal CoDi Digital**:
-  - Vista de cobro en mostrador inspirada en el bloque oscuro de alto contraste de la referencia.
-  - Generador dinámico de código QR para Banxico y botón de copia de CLABE interbancaria.
-- **Actividad reciente**:
-  - Flujo de transacciones con insignias de estado (*Confirmado*, *Pendiente*) e identificación del método de pago.
-- **Acciones rápidas integradas**:
-  - Modales funcionales para: **Registrar venta**, **Crear cobro CoDi**, y **Agregar cliente**.
-
-### 2. Secciones de la Barra Lateral
-- **Inicio**: Centro de operaciones y métricas generales.
-- **Ventas y pedidos**: Listado completo de transacciones con buscador por cliente/concepto y filtros (*Todos*, *Cobrados*, *Por cobrar*).
-- **Clientes**: Directorio de clientes con contacto telefónico directo, compras acumuladas, estatus de saldo pendiente y botón de cobro CoDi individual.
-- **Cobros con CoDi**: Explicación interactiva de beneficios (0% de comisiones vs 3.5%+ de terminales físicas, acreditación inmediata SPEI) e historial de códigos generados.
-- **Reportes**: Cifras en lenguaje sencillo: *Ahorro en comisiones bancarias acumuladas*, *Ticket promedio*, *Horas pico*, y *Top 5 productos más vendidos*.
-- **Configuración**: Edición de datos del comercio, responsable y cuenta CLABE de 18 dígitos para recepción de transferencias CoDi.
-
-### 3. Barra de Acción Flotante (*Lancez votre projet style*)
-- Botón flotante inferior siempre disponible para disparar cobros rápidos desde cualquier pantalla o dispositivo móvil.
+- **Stack**: Next.js 14 (App Router), TypeScript, Tailwind CSS y Supabase (Postgres).
+- **Estética**: Paleta **Talavera / Barragán** basada en la exportación de Stitch (`#1F4FA3`, `#14213D`, `#FBFAF7`, `#2E7D5B`, `#D9A21B`), tipografía **Besley** y **Recursive**.
+- **Componentes reutilizables**: [`HeaderBarragan.tsx`](components/HeaderBarragan.tsx), [`BottomNav.tsx`](components/BottomNav.tsx), [`StatusBadge.tsx`](components/StatusBadge.tsx), [`StageProgressBar.tsx`](components/StageProgressBar.tsx).
 
 ---
 
-## 💻 Tecnologías Utilizadas
-- **React 18** + **TypeScript**
-- **Vite 6** (Carga ultrarrápida y compilación optimizada)
-- **Tailwind CSS** (Diseño responsivo, sombras y bordes redondeados a medida)
-- **Lucide Icons** (Iconografía limpia y consistente)
+## 🔄 Flujo End-to-End Implementado (8 Pantallas)
+
+1. **Inicio del especialista ([`/`](app/page.tsx)):** Resumen de montos por cobrar / cobrados, chambas activas con barra de progreso por etapas y acceso rápido a nueva cotización.
+2. **Crear cotización por etapas ([`/cotizaciones/nueva`](app/cotizaciones/nueva/page.tsx)):** División del trabajo en etapas (ej. Anticipo, Fabricación, Instalación), generación de enlace público único y envío directo por WhatsApp.
+3. **Cotización del cliente ([`/c/[token]`](app/c/[token]/page.tsx)):** El cliente abre el enlace sin instalar nada ni crear cuenta, revisa el desglose por etapas y procede a pagar el anticipo.
+4. **Pagar con CoDi ([`/c/[token]/pagar`](app/c/[token]/pagar/page.tsx)):** Soporta **Notificación Push al celular** (`POST /codi/pn`) y **Código QR** (`POST /codi/qr`) de la API oficial de Pey, con contador regresivo de expiración, regeneración de cobro y polling de estado (`GET /transaction/{id}`).
+5. **Pago confirmado ([`/c/[token]/pagar/confirmado`](app/c/[token]/pagar/confirmado/page.tsx)):** Comprobante inmediato con acreditación $0 comisión.
+6. **Página del pedido y línea de tiempo ([`/c/[token]/pedido`](app/c/[token]/pedido/page.tsx) y [`/especialista/pedido/[id]`](app/especialista/pedido/[id]/page.tsx)):** Registro cronológico oficial de cotización, pagos CoDi, avances entregados y aprobaciones.
+7. **Subir avance ([`/especialista/pedido/[id]/subir-avance`](app/especialista/pedido/[id]/subir-avance/page.tsx)):** El especialista adjunta fotos de evidencia y explicación del avance realizado.
+8. **Revisar avance ([`/c/[token]/revisar`](app/c/[token]/revisar/page.tsx)):**
+   - Casilla *"Confirmo que se entregó lo acordado"* desmarcada por defecto.
+   - Botón *"Aprobar y pagar con CoDi"* deshabilitado hasta marcar la casilla, registrando fecha y hora exacta en la línea de tiempo.
+   - Leyenda *"Directo a la cuenta de [negocio] · Sin comisión"*.
+   - Opción *"Pedir cambios"* con panel para registrar ajustes solicitados.
 
 ---
 
-## 🛠️ Cómo Ejecutar el Proyecto
+## ⚡ Integración con Pey (CoDi) y Modo Demo
 
-```bash
-# Instalar dependencias (ya instaladas)
-npm install
+Revisada la especificación oficial en `https://docs.pey.mx/openapi.json` e implementada en [`lib/pey.ts`](lib/pey.ts):
+- `POST /codi/pn`: Envío de cobro por notificación push con `amount`, `phoneNumber`, `concept` (máx. 40 chars), `expiration` (mín. 360s), `numRef` (1-7 dígitos) y `metadata` (`projectId`, `stageId`).
+- `POST /codi/qr`: Generación de cadena CoDi QR (`qrString`) renderizada localmente a alta velocidad con `qrcode`.
+- `POST /api/pagos/webhook`: Verifica obligatoriamente la firma criptográfica con `standardwebhooks` (`webhook-signature`) antes de marcar la etapa como `pagada` y evita cobros duplicados.
+- `GET /transaction/{id}`: Consulta de respaldo implementada en [`/api/pagos/consultar`](app/api/pagos/consultar/route.ts).
+- **Modo Demo (`PAGOS_MODO`)**: Si `PAGOS_MODO=simulado`, el botón *"Simular pago recibido (Webhook Pey)"* dispara [`/api/pagos/simular-webhook`](app/api/pagos/simular-webhook/route.ts) emitiendo un payload oficial idéntico al de Pey hacia el receptor de webhooks.
 
-# Iniciar servidor de desarrollo
-npm run dev
+---
 
-# Compilar para producción
-npm run build
+## ⚙️ Variables de Entorno
+
+Copia `.env.example` a `.env.local` y configura tus credenciales en Vercel para producción:
+
+```env
+PAGOS_MODO=pey # o 'simulado' para pruebas sin llaves
+PEY_API_KEY=...
+PEY_WEBHOOK_SECRET=...
+PEY_API_BASE_URL=https://api.pey.mx
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 ```
