@@ -4,27 +4,50 @@ import { useState } from 'react';
 import { CalendarCheck } from 'lucide-react';
 import { Button, Card, SelectField, TextArea, TextField } from '@/components/ui';
 import { mxn } from '@/lib/format';
+import { supabase } from '@/lib/supabase';
+
+const esUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
 const horarios = ['9:00 a 11:00', '11:00 a 13:00', '13:00 a 15:00', '16:00 a 18:00'];
 
-export function FormularioVisita({ pro, slug, precio }: { pro: string; slug: string; precio: number }) {
+export function FormularioVisita({ pro, proId, slug, precio }: { pro: string; proId: string; slug: string; precio: number }) {
   const [fecha, setFecha] = useState('');
   const [horario, setHorario] = useState(horarios[0]);
   const [colonia, setColonia] = useState('');
   const [detalle, setDetalle] = useState('');
   const [errores, setErrores] = useState<{ fecha?: string; colonia?: string }>({});
   const [enviado, setEnviado] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [falla, setFalla] = useState('');
 
   const hoy = new Date().toISOString().slice(0, 10);
 
-  const enviar = (e: React.FormEvent) => {
+  const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     const nuevos: typeof errores = {};
     if (!fecha) nuevos.fecha = 'Elige el día de la visita.';
     else if (fecha < hoy) nuevos.fecha = 'Elige un día de hoy en adelante.';
     if (!colonia.trim()) nuevos.colonia = 'Escribe tu colonia para confirmar que llega a tu zona.';
     setErrores(nuevos);
-    if (Object.keys(nuevos).length === 0) setEnviado(true);
+    if (Object.keys(nuevos).length > 0) return;
+    setFalla('');
+    // Perfiles de ejemplo (sin base de datos) solo simulan el envío.
+    if (esUuid(proId)) {
+      setGuardando(true);
+      const { error } = await supabase.from('solicitudes').insert({
+        profesionista_id: proId,
+        tipo: 'visita',
+        colonia: colonia.trim(),
+        resumen: `Visita el ${fecha}, de ${horario}, en ${colonia.trim()}`,
+        detalle: { fecha, horario, detalle: detalle.trim() },
+      });
+      setGuardando(false);
+      if (error) {
+        setFalla('No pudimos enviar tu solicitud. Intenta de nuevo en un momento.');
+        return;
+      }
+    }
+    setEnviado(true);
   };
 
   if (enviado) {
@@ -83,8 +106,13 @@ export function FormularioVisita({ pro, slug, precio }: { pro: string; slug: str
           <p className="text-body-sm text-ink-soft">Visita de diagnóstico</p>
           <p className="num font-display text-headline-md text-ink">{mxn(precio)}</p>
         </div>
-        <Button type="submit" tamano="lg">
-          Solicitar visita
+        {falla && (
+          <p role="alert" className="text-body-md text-estado-revision">
+            {falla}
+          </p>
+        )}
+        <Button type="submit" tamano="lg" disabled={guardando}>
+          {guardando ? 'Enviando…' : 'Solicitar visita'}
         </Button>
       </div>
     </form>

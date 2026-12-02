@@ -2,17 +2,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ClienteHeader } from '@/components/cliente/ClienteHeader';
 import { DemoTag } from '@/components/ui';
-import { profesionistas, servicios } from '@/mocks/profesionistas';
+import { getProfesionista, getServicios } from '@/lib/data/marketplace';
 import { FormularioVisita } from './FormularioVisita';
 
-export function generateStaticParams() {
-  return profesionistas.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = 'force-dynamic';
 
-export default function VisitaPage({ params }: { params: { slug: string } }) {
-  const pro = profesionistas.find((p) => p.slug === params.slug);
+export default async function VisitaPage({ params }: { params: { slug: string } }) {
+  const pro = await getProfesionista(params.slug);
   if (!pro) notFound();
-  const visita = servicios.find((s) => s.profesionista_id === pro.id && s.modalidad === 'visita');
+  const visita = (await getServicios()).find((s) => s.profesionista_id === pro.id && s.modalidad === 'visita');
 
   return (
     <div className="min-h-screen bg-canvas">
@@ -30,7 +28,7 @@ export default function VisitaPage({ params }: { params: { slug: string } }) {
             ? 'Va a tu casa, mide y te manda la cotización por el chat. La visita se paga con CoDi.'
             : 'Esta persona aún no ofrece visita de diagnóstico.'}
         </p>
-        {visita && <FormularioVisita pro={pro.nombre_negocio} slug={pro.slug} precio={visita.desde} />}
+        {visita && <FormularioVisita pro={pro.nombre_negocio} proId={pro.id} slug={pro.slug} precio={visita.desde} />}
       </main>
     </div>
   );

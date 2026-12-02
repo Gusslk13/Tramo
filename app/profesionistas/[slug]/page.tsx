@@ -12,19 +12,17 @@ import {
   PiezaTrabajo,
   ServiceCard,
 } from '@/components/ui';
-import { profesionistas, resenas, servicios } from '@/mocks/profesionistas';
+import { getProfesionista, getResenas, getServicios } from '@/lib/data/marketplace';
 import { mxn, plural } from '@/lib/format';
 
-export function generateStaticParams() {
-  return profesionistas.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = 'force-dynamic';
 
-export default function PerfilPage({ params }: { params: { slug: string } }) {
-  const p = profesionistas.find((x) => x.slug === params.slug);
+export default async function PerfilPage({ params }: { params: { slug: string } }) {
+  const p = await getProfesionista(params.slug);
   if (!p) notFound();
 
-  const susServicios = servicios.filter((s) => s.profesionista_id === p.id);
-  const susResenas = resenas.filter((r) => r.profesionista_id === p.id);
+  const susServicios = (await getServicios()).filter((s) => s.profesionista_id === p.id);
+  const susResenas = await getResenas(p.id);
   const visita = susServicios.find((s) => s.modalidad === 'visita');
   const proyectos = susServicios.filter((s) => s.modalidad !== 'visita');
 

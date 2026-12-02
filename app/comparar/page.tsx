@@ -2,14 +2,16 @@ import Link from 'next/link';
 import { ClienteHeader } from '@/components/cliente/ClienteHeader';
 import { Button, Card, CodiBadge, DemoTag } from '@/components/ui';
 import { cotizacionesParaComparar } from '@/mocks/chat';
-import { profesionistas } from '@/mocks/profesionistas';
+import { getProfesionistas } from '@/lib/data/marketplace';
 import { mxn, plural } from '@/lib/format';
 
-export default function CompararPage() {
-  const filas = cotizacionesParaComparar.map(({ slug, oferta }) => ({
-    oferta,
-    pro: profesionistas.find((p) => p.slug === slug)!,
-  }));
+export const dynamic = 'force-dynamic';
+
+export default async function CompararPage() {
+  const profesionistas = await getProfesionistas();
+  const filas = cotizacionesParaComparar
+    .map(({ slug, oferta }) => ({ oferta, pro: profesionistas.find((p) => p.slug === slug) }))
+    .filter((f): f is { oferta: typeof f.oferta; pro: NonNullable<typeof f.pro> } => !!f.pro);
   const menorPrecio = Math.min(...filas.map((f) => f.oferta.monto_total));
   const menorDias = Math.min(...filas.map((f) => f.oferta.dias_entrega));
 

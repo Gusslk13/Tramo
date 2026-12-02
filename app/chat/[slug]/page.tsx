@@ -1,13 +1,11 @@
 import { notFound } from 'next/navigation';
-import { profesionistas } from '@/mocks/profesionistas';
+import { getProfesionista } from '@/lib/data/marketplace';
 import { ChatCliente } from './ChatCliente';
 
-export function generateStaticParams() {
-  return profesionistas.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = 'force-dynamic';
 
-export default function ChatPage({ params }: { params: { slug: string } }) {
-  const pro = profesionistas.find((p) => p.slug === params.slug);
+export default async function ChatPage({ params }: { params: { slug: string } }) {
+  const pro = await getProfesionista(params.slug);
   if (!pro) notFound();
   return <ChatCliente slug={pro.slug} nombreNegocio={pro.nombre_negocio} />;
 }

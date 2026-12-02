@@ -2,17 +2,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ClienteHeader } from '@/components/cliente/ClienteHeader';
 import { DemoTag } from '@/components/ui';
-import { profesionistas, servicios } from '@/mocks/profesionistas';
+import { getProfesionistas, getServicio } from '@/lib/data/marketplace';
 import { ContratarServicio } from './ContratarServicio';
 
-export function generateStaticParams() {
-  return servicios.map((s) => ({ id: s.id }));
-}
+export const dynamic = 'force-dynamic';
 
-export default function ServicioPage({ params }: { params: { id: string } }) {
-  const servicio = servicios.find((s) => s.id === params.id);
+export default async function ServicioPage({ params }: { params: { id: string } }) {
+  const servicio = await getServicio(params.id);
   if (!servicio) notFound();
-  const pro = profesionistas.find((p) => p.id === servicio.profesionista_id);
+  const pro = (await getProfesionistas()).find((p) => p.id === servicio.profesionista_id);
   if (!pro) notFound();
 
   return (
