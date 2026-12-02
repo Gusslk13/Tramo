@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tramo · Dos direcciones visuales</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font:15px/1.5 system-ui,sans-serif;background:#E9EBEF;color:#15181F;padding:24px}
+h1{font-size:22px;margin-bottom:4px}
+p.l{color:#4A5160;margin-bottom:16px;max-width:70ch}
+.tabs{display:inline-flex;background:#fff;border-radius:12px;padding:4px;gap:4px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.tabs button{border:0;background:none;padding:10px 18px;border-radius:9px;font:600 15px system-ui;cursor:pointer;min-height:44px;color:#4A5160}
+.tabs button[aria-pressed=true]{background:#15181F;color:#fff}
+.stage{display:flex;gap:28px;align-items:flex-start;flex-wrap:wrap}
+.dev{background:#15181F;border-radius:34px;padding:12px;box-shadow:0 18px 40px -16px rgba(0,0,0,.5)}
+.dev iframe{display:block;border:0;background:#fff;border-radius:24px}
+.phone iframe{width:390px;height:780px}
+.desk{background:#15181F;border-radius:16px;padding:10px;transform-origin:top left}
+.desk iframe{width:1280px;height:800px;border-radius:8px}
+.deskwrap{width:896px;height:596px}
+.desk{transform:scale(.7)}
+.cap{font-size:13px;color:#4A5160;margin:8px 4px 0}
+.notes{margin-top:28px;max-width:100ch;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.n{background:#fff;border-radius:14px;padding:16px 18px}
+.n h2{font-size:16px;margin-bottom:6px}
+.n ul{padding-left:18px;color:#3A4150}
+.sw{display:flex;gap:6px;margin:8px 0}.sw i{width:28px;height:28px;border-radius:8px;border:1px solid rgba(0,0,0,.12)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<h1>Tramo · dos direcciones visuales</h1>
+<p class="l">Perfil del profesionista en móvil (390 px) y escritorio. Los datos son de demostración. Cambia de dirección con los botones; el paquete es interactivo.</p>
+<div class="tabs" role="group" aria-label="Dirección"><button aria-pressed="true" data-d="a">A · Talavera de día</button><button aria-pressed="false" data-d="b">B · Pino y rótulo</button></div>
+
+<div class="stage" data-d="a">
+  <div><div class="dev phone"><iframe src="direccion-a.html" title="Dirección A en móvil"></iframe></div><p class="cap">Móvil, 390 px</p></div>
+  <div><div class="deskwrap"><div class="desk"><iframe src="direccion-a.html" title="Dirección A en escritorio"></iframe></div></div><p class="cap">Escritorio, 1280 px (reducido al 70 %)</p></div>
+</div>
+<div class="stage" data-d="b" hidden>
+  <div><div class="dev phone"><iframe src="direccion-b.html" title="Dirección B en móvil"></iframe></div><p class="cap">Móvil, 390 px</p></div>
+  <div><div class="deskwrap"><div class="desk"><iframe src="direccion-b.html" title="Dirección B en escritorio"></iframe></div></div><p class="cap">Escritorio, 1280 px (reducido al 70 %)</p></div>
+</div>
+
+<div class="notes">
+  <div class="n" data-d="a"><h2>A · Talavera de día</h2>
+    <div class="sw"><i style="background:#1F3FA0"></i><i style="background:#C42E6E"></i><i style="background:#13172B"></i><i style="background:#EFE5DE"></i><i style="background:#F5F6F9"></i></div>
+    <ul><li>Fuertes: azul talavera y rosa Barragán (uso mínimo)</li><li>Bricolage Grotesque + Hanken Grotesk</li><li>Tarjetas con sombra suave, planos de color y el arco como firma (avatar y logo)</li><li>Paquetes en tarjetas seleccionables, perfil con tarjeta de reserva fija</li></ul></div>
+  <div class="n" data-d="b" hidden><h2>B · Pino y rótulo</h2>
+    <div class="sw"><i style="background:#0E4A42"></i><i style="background:#F2B600"></i><i style="background:#16201E"></i><i style="background:#DCEBE6"></i><i style="background:#fff"></i></div>
+    <ul><li>Fuertes: verde pino y amarillo de rótulo (solo relleno)</li><li>Young Serif + Schibsted Grotesk; Alfa Slab One solo en la placa</li><li>El trabajo va primero (galería tipo Airbnb) y la placa esmaltada es la firma</li><li>Paquetes en comparador de tres columnas, secciones con líneas finas y sin tarjetas</li></ul></div>
+</div>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.querySelectorAll('[data-d]').forEach(e=>{if(!e.matches('button'))e.hidden=e.dataset.d!==b.dataset.d});
+}));
+</script>
+</body>
+</html>

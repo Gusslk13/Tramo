@@ -14,7 +14,7 @@ export const StageProgressBar: React.FC<StageProgressBarProps> = ({ etapas }) =>
       <div 
         className="grid gap-gutter-xs" 
         style={{ gridTemplateColumns: `repeat(${total || 1}, minmax(0, 1fr))` }}
-        aria-label={`Progreso: ${pagadas} de ${total} etapas pagadas`}
+        aria-label={`Progreso: ${pagadas} de ${total} ${total === 1 ? 'etapa pagada' : 'etapas pagadas'}`}
       >
         {etapas.map((e, idx) => {
           let bgClass = 'bg-surface-container-high';
@@ -33,7 +33,7 @@ export const StageProgressBar: React.FC<StageProgressBarProps> = ({ etapas }) =>
       </div>
       <div className="flex items-center justify-between gap-gutter-sm pt-gutter-xs">
         <span className="font-label text-label-md text-on-surface-variant tabular-nums">
-          {pagadas} de {total} pagadas
+          {pagadas} de {total} {total === 1 ? 'pagada' : 'pagadas'}
         </span>
       </div>
     </div>

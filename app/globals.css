@@ -3,10 +3,47 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    background-color: #FBFAF7;
-    color: #1A1C1A;
-    font-family: 'Recursive', system-ui, sans-serif;
+    background-color: #F6F1EA;
+    color: #13172B;
+    font-family: var(--font-body), 'Hanken Grotesk', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display), 'Bricolage Grotesque', system-ui, sans-serif;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid #1F3FA0;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: #D3DCF6;
+    color: #13172B;
+  }
+
+  /* Montos y contadores: cifras de ancho fijo para que no salten */
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
@@ -20,4 +57,40 @@
   white-space: nowrap;
   direction: ltr;
   vertical-align: middle;
+}
+
+/* Inspiración rótulo pintado a mano: trazo firme y sombra plana */
+.rotulo-shadow {
+  box-shadow: 4px 4px 0px #14213D;
+}
+
+.rotulo-shadow-primary {
+  box-shadow: 4px 4px 0px #1F4FA3;
+}
+
+/* Animación ligera para el flujo CoDi + Pey */
+@keyframes flowDash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+.animate-flow-dash {
+  stroke-dasharray: 6 6;
+  animation: flowDash 1.1s linear infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+.animate-pulse-dot {
+  animation: pulseDot 2s ease-in-out infinite;
 }

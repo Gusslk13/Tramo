@@ -1,0 +1,26 @@
+'use client';
+
+import React from 'react';
+import { usePathname } from 'next/navigation';
+
+export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const pathname = usePathname();
+  // Páginas de ancho completo (landing y sistema de diseño); el resto vive en el marco móvil v1
+  const isLanding = pathname === '/' || pathname?.startsWith('/design-system');
+
+  if (isLanding) {
+    return (
+      <div className="w-full min-h-screen bg-surface text-on-surface relative flex flex-col">
+        {children}
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-[#EFEFEA] min-h-screen w-full text-on-surface antialiased flex justify-center items-start">
+      <div className="w-full max-w-[410px] min-h-screen bg-surface shadow-2xl relative flex flex-col">
+        {children}
+      </div>
+    </div>
+  );
+};

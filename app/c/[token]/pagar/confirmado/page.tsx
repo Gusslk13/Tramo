@@ -29,7 +29,7 @@ export default async function PagoConfirmadoPage({
   return (
     <div className="flex flex-col relative pb-28">
       <HeaderBarragan
-        tag="Comprobante oficial de pago"
+        tag="Comprobante de pago"
         title="¡Pago confirmado!"
         subtitle={`Para ${proyecto.especialista?.nombre_negocio || 'Herrería Hernández'}`}
       />

@@ -1,8 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { HeaderBarragan } from '@/components/HeaderBarragan';
+import type { Avance, Etapa, Proyecto } from '@/lib/types';
+import { mxn } from '@/lib/format';
 
 function RevisarAvanceContent({
   params,
@@ -14,9 +17,13 @@ function RevisarAvanceContent({
   const searchParams = useSearchParams();
   const etapaId = searchParams.get('etapaId');
 
-  const [proyecto, setProyecto] = useState<any>(null);
-  const [etapa, setEtapa] = useState<any>(null);
-  const [avance, setAvance] = useState<any>(null);
+  const [proyecto, setProyecto] = useState<Proyecto | null>(null);
+  const [etapa, setEtapa] = useState<Etapa | null>(null);
+  const [avance, setAvance] = useState<Avance | null>(null);
+  /** cargando: pidiendo datos · listo: se pintan · error: no se pudo mostrar */
+  const [estadoCarga, setEstadoCarga] = useState<'cargando' | 'listo' | 'error'>('cargando');
+  const [errorCarga, setErrorCarga] = useState('');
+  const [fotosRotas, setFotosRotas] = useState<Record<number, boolean>>({});
 
   // REGLA: La casilla empieza desmarcada
   const [confirmadoEntregado, setConfirmadoEntregado] = useState(false);
@@ -29,31 +36,57 @@ function RevisarAvanceContent({
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    fetch(`/api/cotizaciones/${token}`)
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.proyecto) {
-          setProyecto(data.proyecto);
-          const e = data.proyecto.etapas?.find((x: any) => x.id === etapaId) || data.proyecto.etapas?.find((x: any) => x.estado === 'en_revision');
-          setEtapa(e);
+    let cancelado = false;
+    setEstadoCarga('cargando');
+    setErrorCarga('');
 
-          // Buscar el último avance para esta etapa
-          const a = data.proyecto.avances?.filter((x: any) => x.etapa_id === e?.id)?.pop();
-          setAvance(a || {
-            id: 'mock-avance-id',
-            notas: 'Terminamos el armado del marco principal, colocación de bisagras de uso rudo y soldadura con microalambre. Listo para revisión antes de pintura.',
-            fotos: [
-              'https://images.unsplash.com/photo-1504917599217-d4dc5ebe6122?auto=format&fit=crop&w=800&q=80',
-              'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80',
-            ],
-          });
+    (async () => {
+      try {
+        const res = await fetch(`/api/cotizaciones/${encodeURIComponent(token)}`, { cache: 'no-store' });
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.proyecto) {
+          throw new Error(data?.error || 'No pudimos cargar este pedido.');
         }
-      });
+        const p = data.proyecto as Proyecto;
+        const etapas = p.etapas ?? [];
+
+        // Con etapaId se muestra esa etapa y no otra; sin él, la que está en revisión.
+        const e = etapaId
+          ? etapas.find((x) => x.id === etapaId)
+          : etapas.find((x) => x.estado === 'en_revision');
+        if (!e) {
+          throw new Error(
+            etapaId
+              ? 'Esta etapa no existe en el pedido. Revisa que el enlace esté completo.'
+              : 'Este pedido no tiene ninguna etapa esperando tu revisión.'
+          );
+        }
+
+        // Último avance de esa etapa (el más reciente por fecha)
+        const delaEtapa = (p.avances ?? [])
+          .filter((x) => x.etapa_id === e.id)
+          .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+
+        if (cancelado) return;
+        setProyecto(p);
+        setEtapa(e);
+        setAvance(delaEtapa[delaEtapa.length - 1] ?? null);
+        setEstadoCarga('listo');
+      } catch (err) {
+        if (cancelado) return;
+        setErrorCarga(err instanceof Error ? err.message : 'No pudimos cargar este pedido.');
+        setEstadoCarga('error');
+      }
+    })();
+
+    return () => {
+      cancelado = true;
+    };
   }, [token, etapaId]);
 
   // Manejar Aprobación y Pago
   const handleAprobarYPagar = async () => {
-    if (!confirmadoEntregado) return;
+    if (!confirmadoEntregado || !avance || !etapa || !proyecto) return;
 
     setLoading(true);
     setErrorMsg('');
@@ -84,6 +117,7 @@ function RevisarAvanceContent({
   // Manejar Solicitud de Cambios
   const handlePedirCambios = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!avance || !etapa || !proyecto) return;
     if (!motivoCambios.trim()) {
       setErrorMsg('Indica qué ajustes o cambios necesitas.');
       return;
@@ -115,13 +149,74 @@ function RevisarAvanceContent({
     }
   };
 
+  if (estadoCarga === 'cargando') {
+    return (
+      <div className="flex flex-col relative pb-28" role="status" aria-live="polite">
+        <HeaderBarragan
+          tag="Revisión de entrega de avance"
+          title="Cargando avance…"
+          backHref={`/c/${token}/pedido`}
+        />
+        <main className="flex-1 px-page-margin -mt-4 relative z-20 flex flex-col gap-gutter-lg">
+          <div className="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md shadow-sm animate-pulse">
+            <div className="h-5 w-2/3 rounded bg-surface-container-high" />
+            <div className="h-48 rounded-xl bg-surface-container-high" />
+            <div className="h-16 rounded-lg bg-surface-container-high" />
+          </div>
+          <span className="sr-only">Cargando las fotos y notas del avance</span>
+        </main>
+      </div>
+    );
+  }
+
+  if (estadoCarga === 'error' || !proyecto || !etapa) {
+    return (
+      <div className="flex flex-col relative pb-28">
+        <HeaderBarragan
+          tag="Revisión de entrega de avance"
+          title="No pudimos abrir este avance"
+          backHref={`/c/${token}/pedido`}
+        />
+        <main className="flex-1 px-page-margin -mt-4 relative z-20">
+          <div
+            role="alert"
+            className="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md shadow-sm"
+          >
+            <p className="font-body text-body-md text-on-surface">
+              {errorCarga || 'Ocurrió un problema al cargar el pedido.'}
+            </p>
+            <div className="flex flex-col gap-gutter-sm">
+              <Link
+                href={`/c/${token}/pedido`}
+                className="w-full min-h-[48px] rounded-full bg-primary text-on-primary font-label text-label-lg flex items-center justify-center"
+              >
+                Ver el pedido
+              </Link>
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="w-full min-h-[48px] rounded-full border border-outline-variant text-on-surface font-label text-label-lg"
+              >
+                Intentar de nuevo
+              </button>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  const yaPagada = etapa.estado === 'pagada';
+  const puedeAprobar = Boolean(avance) && etapa.estado === 'en_revision';
+  const fotos = avance?.fotos ?? [];
+
   return (
     <div className="flex flex-col relative pb-28">
       <HeaderBarragan
         tag="Revisión de entrega de avance"
-        title={etapa ? `Etapa ${etapa.numero}: ${etapa.nombre}` : 'Revisar avance'}
+        title={`Etapa ${etapa.numero}: ${etapa.nombre}`}
         backHref={`/c/${token}/pedido`}
-        subtitle={`Para: ${proyecto?.titulo || 'Trabajo contratado'} · ${proyecto?.especialista?.nombre_negocio || 'Herrería Hernández'}`}
+        subtitle={`Para: ${proyecto.titulo} · ${proyecto.especialista?.nombre_negocio ?? ''}`}
       />
 
       <main className="flex-1 px-page-margin -mt-4 relative z-20 flex flex-col gap-gutter-lg">
@@ -136,25 +231,47 @@ function RevisarAvanceContent({
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-gutter-sm">
-            {avance?.fotos?.map((url: string, idx: number) => (
-              <div key={idx} className="rounded-xl overflow-hidden border border-outline-variant bg-black/5 shadow-inner">
-                <img
-                  src={url}
-                  alt={`Avance foto ${idx + 1}`}
-                  className="w-full h-auto max-h-72 object-cover"
-                />
-              </div>
-            ))}
-          </div>
+          {fotos.length > 0 ? (
+            <div className="grid grid-cols-1 gap-gutter-sm">
+              {fotos.map((url, idx) => (
+                <div
+                  key={url + idx}
+                  className="rounded-xl overflow-hidden border border-outline-variant bg-surface-container-low"
+                >
+                  {fotosRotas[idx] ? (
+                    <div className="h-40 flex items-center justify-center px-gutter-md text-center text-body-sm text-on-surface-variant">
+                      No se pudo cargar la foto {idx + 1}.
+                    </div>
+                  ) : (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={url}
+                      alt={`Foto ${idx + 1} del avance de la etapa ${etapa.numero}`}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      onError={() => setFotosRotas((prev) => ({ ...prev, [idx]: true }))}
+                      className="w-full h-auto max-h-72 object-cover"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-lg bg-surface-container-low border border-outline-variant p-gutter-md text-body-md text-on-surface-variant">
+              {yaPagada
+                ? 'Este avance ya se aprobó y se pagó.'
+                : 'El especialista todavía no sube fotos de esta etapa.'}
+            </p>
+          )}
 
           {/* Notas del especialista */}
           <div className="p-gutter-sm bg-surface-container-low rounded-lg border border-outline-variant">
-            <span className="font-label text-label-xs font-bold text-secondary uppercase">
-              Explicación del especialista:
+            <span className="font-label text-label-xs font-bold text-secondary">
+              Explicación del especialista
             </span>
             <p className="font-body text-body-md text-on-surface text-sm mt-1 leading-relaxed">
-              "{avance?.notas || 'Avance completado conforme a lo convenido.'}"
+              {avance?.notas
+                ? `“${avance.notas}”`
+                : 'El especialista no dejó notas en este avance.'}
             </p>
           </div>
         </section>
@@ -169,7 +286,7 @@ function RevisarAvanceContent({
               </h3>
             </div>
             <p className="text-body-md text-on-surface-variant text-xs">
-              Escribe qué detalles necesitas que el maestro ajuste antes de autorizar el pago.
+              Escribe qué detalles necesitas que el especialista ajuste antes de autorizar el pago.
             </p>
 
             <textarea
@@ -192,10 +309,10 @@ function RevisarAvanceContent({
               <button
                 type="button"
                 onClick={handlePedirCambios}
-                disabled={loading}
-                className="flex-1 py-2 rounded-full bg-secondary text-on-secondary font-label text-label-md font-bold shadow-sm"
+                disabled={loading || !puedeAprobar}
+                className="flex-1 py-2 rounded-full bg-secondary text-on-secondary font-label text-label-md font-bold shadow-sm disabled:opacity-60"
               >
-                Enviar ajustes al maestro
+                Enviar ajustes al especialista
               </button>
             </div>
           </section>
@@ -204,11 +321,20 @@ function RevisarAvanceContent({
         {/* REGLA ESTRICTA: Casilla obligatoria y Botón de Aprobación */}
         {!mostrarPanelCambios && (
           <section className="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-md shadow-sm">
+            {!puedeAprobar && (
+              <p className="rounded-md bg-surface-container-low border border-outline-variant p-gutter-sm text-body-md text-on-surface-variant">
+                {yaPagada
+                  ? 'Esta etapa ya está pagada.'
+                  : 'Esta etapa aún no está lista para tu revisión.'}
+              </p>
+            )}
+
             {/* Casilla de confirmación que inicia desmarcada */}
             <label className="flex items-start gap-gutter-sm cursor-pointer p-gutter-xs rounded-md hover:bg-surface-container-low transition-colors">
               <input
                 type="checkbox"
                 checked={confirmadoEntregado}
+                disabled={!puedeAprobar}
                 onChange={(e) => setConfirmadoEntregado(e.target.checked)}
                 className="mt-1 w-5 h-5 rounded border-outline text-primary focus:ring-primary cursor-pointer"
               />
@@ -223,7 +349,7 @@ function RevisarAvanceContent({
             </label>
 
             {errorMsg && (
-              <div className="p-gutter-sm bg-error-container text-on-error-container rounded-md font-label text-label-sm">
+              <div role="alert" className="p-gutter-sm bg-error-container text-on-error-container rounded-md font-label text-label-sm">
                 {errorMsg}
               </div>
             )}
@@ -232,37 +358,37 @@ function RevisarAvanceContent({
             <div className="flex flex-col gap-gutter-xs">
               <button
                 type="button"
-                disabled={!confirmadoEntregado || loading}
+                disabled={!confirmadoEntregado || loading || !puedeAprobar}
                 onClick={handleAprobarYPagar}
                 className={`w-full min-h-[52px] rounded-full font-label text-label-lg shadow-lg flex items-center justify-center gap-gutter-sm transition-all ${
-                  confirmadoEntregado && !loading
+                  confirmadoEntregado && !loading && puedeAprobar
                     ? 'bg-success text-on-success hover:opacity-95 active:scale-98 cursor-pointer'
                     : 'bg-surface-container-high text-outline cursor-not-allowed opacity-60 shadow-none'
                 }`}
               >
                 <span className="material-symbols-outlined text-[20px]">verified</span>
-                <span>
-                  Aprobar y pagar con CoDi (${Number(etapa?.monto || 0).toLocaleString('es-MX')} MXN)
-                </span>
+                <span>Aprobar y pagar con CoDi ({mxn(etapa.monto)} MXN)</span>
               </button>
 
               {/* REGLA ESTRICTA: Debajo del botón de pago */}
               <p className="text-center font-label text-label-sm text-on-surface-variant mt-1">
-                Directo a la cuenta de {proyecto?.especialista?.nombre_negocio || 'Herrería Hernández'} · Sin comisión
+                Directo a la cuenta de {proyecto.especialista?.nombre_negocio ?? 'el especialista'} · Sin comisión
               </p>
             </div>
 
             {/* Botón Pedir Cambios */}
-            <div className="pt-gutter-xs border-t border-surface-container-high text-center">
-              <button
-                type="button"
-                onClick={() => setMostrarPanelCambios(true)}
-                className="inline-flex items-center gap-1 font-label text-label-md text-on-surface-variant hover:text-secondary underline"
-              >
-                <span className="material-symbols-outlined text-[16px]">help_outline</span>
-                <span>¿Algo no quedó bien? Pedir cambios</span>
-              </button>
-            </div>
+            {puedeAprobar && (
+              <div className="pt-gutter-xs border-t border-surface-container-high text-center">
+                <button
+                  type="button"
+                  onClick={() => setMostrarPanelCambios(true)}
+                  className="inline-flex items-center gap-1 font-label text-label-md text-on-surface-variant hover:text-secondary underline"
+                >
+                  <span className="material-symbols-outlined text-[16px]">help_outline</span>
+                  <span>¿Algo no quedó bien? Pedir cambios</span>
+                </button>
+              </div>
+            )}
           </section>
         )}
       </main>
@@ -272,7 +398,13 @@ function RevisarAvanceContent({
 
 export default function RevisarAvanceClientePage(props: { params: { token: string } }) {
   return (
-    <Suspense fallback={<div className="p-8 text-center font-label text-on-surface-variant">Cargando revisión de avance...</div>}>
+    <Suspense
+      fallback={
+        <div className="p-8 text-center font-label text-on-surface-variant" role="status">
+          Cargando revisión de avance…
+        </div>
+      }
+    >
       <RevisarAvanceContent {...props} />
     </Suspense>
   );

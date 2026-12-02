@@ -71,10 +71,13 @@ export async function POST(req: NextRequest) {
       autor: 'especialista',
     });
 
+    // El teléfono del cliente no se devuelve: la respuesta es pública.
+    const { cliente_telefono: _omitido, ...proyectoPublico } = proyecto;
+
     return NextResponse.json({
       success: true,
       proyecto: {
-        ...proyecto,
+        ...proyectoPublico,
         etapas: etapasInsertadas,
       },
       linkCliente: `/c/${token_publico}`,
@@ -89,7 +92,9 @@ export async function GET() {
   try {
     const { data: proyectos, error } = await supabase
       .from('proyectos')
-      .select('*, etapas(*)')
+      .select(
+        'id, token_publico, especialista_id, titulo, descripcion, cliente_nombre, monto_total, estado, fecha_aceptacion, created_at, updated_at, etapas(*)'
+      )
       .order('created_at', { ascending: false });
 
     if (error) throw error;

@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { HeaderBarragan } from '@/components/HeaderBarragan';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgressBar } from '@/components/StageProgressBar';
+import { esProyectoDemo } from '@/lib/format';
 
 export const revalidate = 0;
 
@@ -36,6 +37,7 @@ export default async function PaginaPedidoClientePage({
         tag="Línea de tiempo del pedido"
         title={proyecto.titulo}
         backHref={`/c/${token}`}
+        demo={esProyectoDemo(proyecto.id)}
         subtitle={`Cliente: ${proyecto.cliente_nombre} · ${proyecto.especialista?.nombre_negocio || 'Herrería Hernández'}`}
       />
 
@@ -48,7 +50,7 @@ export default async function PaginaPedidoClientePage({
               <span>¡Nuevo avance listo para tu revisión!</span>
             </div>
             <p className="text-body-md text-on-warning-container">
-              El maestro subió fotos de la <strong>Etapa {etapaEnRevision.numero}: {etapaEnRevision.nombre}</strong>. Revisa la entrega para confirmar y proceder al pago con CoDi.
+              El especialista subió fotos de la <strong>Etapa {etapaEnRevision.numero}: {etapaEnRevision.nombre}</strong>. Revisa la entrega para confirmar y proceder al pago con CoDi.
             </p>
             <Link
               href={`/c/${token}/revisar?etapaId=${etapaEnRevision.id}`}

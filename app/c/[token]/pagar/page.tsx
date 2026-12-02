@@ -33,7 +33,6 @@ function PagarCodiContent({
       .then((data) => {
         if (data.proyecto) {
           setProyecto(data.proyecto);
-          setTelefono(data.proyecto.cliente_telefono || '');
           const e = data.proyecto.etapas?.find((x: any) => x.id === etapaId) || data.proyecto.etapas?.[0];
           setEtapa(e);
 

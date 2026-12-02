@@ -58,6 +58,20 @@ function SubirAvanceContent({
       return;
     }
 
+    // Las etapas se entregan en orden: solo la primera sin pagar, y no si ya está en revisión.
+    const actual = proyecto?.etapas
+      ?.slice()
+      .sort((a: any, b: any) => a.numero - b.numero)
+      .find((x: any) => x.estado !== 'pagada');
+    if (!actual || actual.id !== etapa?.id) {
+      setErrorMsg(`Primero debe pagarse la Etapa ${actual?.numero ?? ''}.`.replace(' .', '.'));
+      return;
+    }
+    if (actual.estado === 'en_revision') {
+      setErrorMsg(`Esperando que el cliente revise la Etapa ${actual.numero}.`);
+      return;
+    }
+
     setLoading(true);
     setErrorMsg('');
     try {

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dirección B · Pino y rótulo — Perfil del profesionista</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Schibsted+Grotesk:wght@400;500;600;700&family=Alfa+Slab+One&display=swap" rel="stylesheet">
+<style>
+/* ───────── Tokens · Dirección B "Pino y rótulo" ───────── */
+:root{
+  --ink:#16201E;
+  --ink-2:#4F5F5A;         /* 6.6:1 sobre blanco */
+  --line:#DCE4E0;
+  --bg:#FFFFFF;
+  --tint:#F0F4F2;
+  --pino:#0E4A42;          /* color fuerte 1: verde pino */
+  --pino-d:#0A3630;
+  --pino-tint:#DCEBE6;
+  --rotulo:#F2B600;        /* color fuerte 2: amarillo de rótulo (solo relleno; texto encima en tinta) */
+  --rotulo-d:#D49D00;
+  --acero:#2B3B38;
+  /* estados */
+  --st-pend-bg:#FFF1CF; --st-pend:#7A4F00;
+  --st-rev-bg:#E4EEFB;  --st-rev:#1B4B8F;
+  --st-pag-bg:#DCEBE6;  --st-pag:#0A5A3E;
+  --st-can-bg:#F6E3E3;  --st-can:#8A2A2A;
+  --r-s:6px; --r-m:12px; --r-l:18px;
+  --sh:0 2px 4px rgba(22,32,30,.06), 0 20px 44px -16px rgba(22,32,30,.22);
+  --ease:cubic-bezier(.2,0,0,1);
+  --f-display:"Young Serif", Georgia, serif;
+  --f-body:"Schibsted Grotesk", system-ui, sans-serif;
+  --f-rotulo:"Alfa Slab One", "Young Serif", Georgia, serif;
+}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.55 var(--f-body);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;padding-bottom:84px}
+svg{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pino);outline-offset:2px;border-radius:6px}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.h{font-family:var(--f-display);font-weight:400;letter-spacing:-.01em;text-wrap:balance}
+
+.top{border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:20}
+.top-in{max-width:1160px;margin:auto;padding:12px 20px;display:flex;align-items:center;gap:20px}
+.logo{font:400 26px/1 var(--f-display);text-decoration:none;color:var(--pino);display:flex;align-items:center;gap:8px}
+.logo i{display:block;width:10px;height:26px;background:var(--rotulo);border-radius:2px;box-shadow:inset -4px 0 0 var(--pino)}
+.top nav{margin-left:auto;display:flex;gap:6px}
+.top nav .btn-g{display:none}
+@media (min-width:640px){.top nav .btn-g{display:inline-flex}}
+.layout>div,.layout{min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 22px;border-radius:10px;border:1.5px solid transparent;font-weight:600;font-size:15px;text-decoration:none;transition:background-color .15s var(--ease),border-color .15s var(--ease),transform .15s var(--ease),box-shadow .15s var(--ease)}
+.btn-p{background:var(--pino);color:#fff}
+.btn-p:hover{background:var(--pino-d)}
+.btn-p:active{transform:translateY(1px)}
+.btn-y{background:var(--rotulo);color:var(--ink)}
+.btn-y:hover{background:var(--rotulo-d)}
+.btn-o{border-color:var(--ink);background:#fff;color:var(--ink)}
+.btn-o:hover{background:var(--tint)}
+.btn-g{color:var(--ink-2)}.btn-g:hover{background:var(--tint)}
+.btn-block{width:100%}
+.wrap{max-width:1160px;margin:auto;padding:0 20px}
+section{scroll-margin-top:76px}
+
+/* ───────── Galería ───────── */
+.gal{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:16px 0 0;position:relative}
+.ph{position:relative;border-radius:var(--r-m);overflow:hidden;display:grid;place-items:center;transition:filter .2s var(--ease)}
+.ph:hover{filter:brightness(1.05)}
+.ph svg{width:58%;height:72%}
+.ph.big{aspect-ratio:4/3}
+.strip{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.strip .ph{flex:none;width:44%;aspect-ratio:1}
+.demo{position:absolute;top:12px;left:12px;z-index:2;background:var(--ink);color:#fff;border-radius:6px;padding:5px 10px;font-size:13px;font-weight:600}
+.allph{display:none}
+
+/* ───────── Placa de rótulo ───────── */
+.placa{position:relative;display:inline-block;max-width:100%;background:var(--rotulo);color:var(--ink);border:3px solid var(--ink);border-radius:10px;padding:14px 26px 12px;margin-top:28px;box-shadow:0 10px 24px -14px rgba(22,32,30,.5)}
+.placa::before{content:"";position:absolute;inset:5px;border:1.5px solid var(--ink);border-radius:5px;pointer-events:none}
+.placa i{position:absolute;width:7px;height:7px;border-radius:50%;background:var(--ink);opacity:.85}
+.placa i:nth-of-type(1){top:9px;left:9px}.placa i:nth-of-type(2){top:9px;right:9px}
+.placa i:nth-of-type(3){bottom:9px;left:9px}.placa i:nth-of-type(4){bottom:9px;right:9px}
+.placa h1{font:400 30px/1.05 var(--f-rotulo);letter-spacing:.005em}
+.placa p{font-size:13.5px;font-weight:600;margin-top:4px}
+.sub1{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--ink-2);font-size:15px;list-style:none;padding:0}
+.sub1 li{display:flex;gap:6px;align-items:center}
+.sub1 b{color:var(--ink)}
+.on-chip{display:inline-flex;gap:8px;align-items:center;background:var(--pino-tint);color:var(--st-pag);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px}
+.on-chip i{width:8px;height:8px;border-radius:50%;background:#12A06C;animation:ping 2.4s var(--ease) infinite}
+@keyframes ping{70%{box-shadow:0 0 0 7px rgba(18,160,108,0)}0%{box-shadow:0 0 0 0 rgba(18,160,108,.5)}}
+.codi{display:inline-flex;align-items:center;gap:6px;background:var(--pino);color:#fff;border-radius:999px;padding:5px 12px 5px 8px;font-weight:600;font-size:13.5px;white-space:nowrap}
+.codi svg{width:18px;height:18px;color:var(--rotulo)}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0 0;border-block:1px solid var(--line)}
+.stats div{padding:16px 8px 16px 0}
+.stats div+div{padding-left:14px;border-left:1px solid var(--line)}
+.stats b{display:block;font:400 25px/1.1 var(--f-display);white-space:nowrap}
+.stats span{font-size:13.5px;color:var(--ink-2);line-height:1.3;display:block;margin-top:4px}
+
+/* ───────── Secciones ───────── */
+.sec{padding:32px 0;border-bottom:1px solid var(--line)}
+.sec h2{font:400 26px/1.15 var(--f-display);margin-bottom:6px;text-wrap:balance}
+.sec>p.sub{color:var(--ink-2);margin-bottom:18px;max-width:62ch}
+.about{display:grid;grid-template-columns:72px 1fr;gap:16px;align-items:start}
+.av{width:72px;height:72px;border-radius:50%;background:var(--pino);color:var(--rotulo);display:grid;place-items:center;font:400 26px var(--f-display)}
+.about p{color:var(--ink-2);max-width:62ch}
+.about p+p{margin-top:10px}
+
+/* comparador de paquetes */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--tint);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{min-height:44px;border:0;background:transparent;border-radius:9px;font-weight:600;color:var(--ink-2);transition:background-color .15s var(--ease),color .15s var(--ease)}
+.seg button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(22,32,30,.18)}
+.cols{display:grid}
+.col{display:none;border:1.5px solid var(--line);border-radius:var(--r-l);padding:20px;background:#fff}
+.col.on{display:block;border-color:var(--pino);box-shadow:0 0 0 1px var(--pino)}
+.col h3{font:400 20px var(--f-display)}
+.col .pr{font:400 36px/1.1 var(--f-display);margin:6px 0 2px}
+.col .pr small{font:500 14px var(--f-body);color:var(--ink-2)}
+.col .tg{font-size:14px;color:var(--ink-2);margin-bottom:14px}
+.col dl{display:grid;gap:0;border-top:1px solid var(--line)}
+.col .rw{display:grid;grid-template-columns:1fr auto;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.col dt{color:var(--ink-2)}.col dd{font-weight:600;text-align:right}
+.col .ok{color:var(--pino)}
+.col .no{color:#8B9792;font-weight:500}
+.modal{margin-top:14px;display:flex;gap:12px;align-items:flex-start;background:var(--tint);border-radius:var(--r-m);padding:14px 16px;font-size:15px}
+.modal svg{color:var(--pino);margin-top:2px}
+.modal b{display:block}
+.modal span{color:var(--ink-2)}
+
+/* garantía */
+.garantia{background:var(--pino);color:#fff;border-radius:var(--r-l);padding:24px;display:grid;gap:10px}
+.garantia h3{font:400 22px var(--f-display)}
+.garantia p{color:#D3E4DE;max-width:56ch}
+.garantia .pill{display:inline-block;background:var(--rotulo);color:var(--ink);font-weight:700;font-size:14px;border-radius:999px;padding:4px 12px;justify-self:start}
+
+.list{display:grid;gap:12px;list-style:none;padding:0}
+.list li{display:grid;grid-template-columns:24px 1fr;gap:10px}
+.list svg{color:var(--pino);margin-top:2px}
+.list b{display:block}.list span{color:var(--ink-2);font-size:15px}
+
+.zona{border-radius:var(--r-m);overflow:hidden;aspect-ratio:16/9;background:var(--tint)}
+.zona svg{width:100%;height:100%}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tag{background:var(--tint);border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600}
+
+.rv{display:grid;gap:20px}
+.rev{padding-top:18px;border-top:1px solid var(--line)}
+.rev:first-child{border:0;padding-top:0}
+.rev .who{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.rev .who i{width:40px;height:40px;border-radius:50%;background:var(--pino-tint);display:grid;place-items:center;font:400 16px var(--f-display);color:var(--pino);font-style:normal}
+.rev .who b{display:block;line-height:1.2}.rev .who span{font-size:13.5px;color:var(--ink-2)}
+.rev p{max-width:60ch}
+.rev .codi{margin-top:10px}
+
+/* reserva */
+.book{display:none}
+.mbar{position:fixed;inset:auto 0 0 0;z-index:30;background:#fff;border-top:1px solid var(--line);padding:10px 20px calc(10px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;box-shadow:0 -8px 24px -14px rgba(22,32,30,.25)}
+.mbar .pr{font:400 22px/1.1 var(--f-display)}
+.mbar .fr{font-size:12.5px;color:var(--ink-2)}
+.mbar .btn{flex:1}
+.foot{max-width:1160px;margin:0 auto;padding:16px 20px 36px;color:var(--ink-2);font-size:13.5px}
+
+/* ───────── Escritorio ───────── */
+@media (min-width:960px){
+  body{padding-bottom:0}
+  .gal{grid-template-columns:2fr 1fr 1fr;grid-template-rows:200px 200px;border-radius:var(--r-l);overflow:hidden;gap:8px;margin-top:24px}
+  .gal .ph{border-radius:0}.ph.big{grid-row:1/3;aspect-ratio:auto}
+  .strip{display:contents}.strip .ph{width:auto;aspect-ratio:auto}
+  .allph{display:inline-flex;position:absolute;right:16px;bottom:16px;z-index:2;background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:8px 14px;font-weight:600;font-size:14px;gap:8px;align-items:center}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:56px;align-items:start}
+  .placa{padding:18px 34px 16px;margin-top:36px}.placa h1{font-size:44px}.placa p{font-size:15px}
+  .stats b{font-size:34px}
+  .sec h2{font-size:30px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .rv{grid-template-columns:1fr 1fr;gap:32px}.rev:nth-child(2){border-top:0;padding-top:0}
+  .book{display:block;position:sticky;top:88px;margin-top:36px;border:1.5px solid var(--ink);border-radius:var(--r-l);background:#fff;padding:24px;box-shadow:var(--sh)}
+  .mbar{display:none}
+}
+.book .fr{font-size:14px;color:var(--ink-2)}
+.book .pr{font:400 38px/1.1 var(--f-display);margin:2px 0 14px}
+.book .pr small{font:500 15px var(--f-body);color:var(--ink-2)}
+.book .btns{display:grid;gap:10px}
+.book .pay{margin-top:16px;display:flex;gap:10px;font-size:14px;color:var(--ink-2);padding-top:16px;border-top:1px solid var(--line)}
+.book .pay svg{color:var(--pino);margin-top:1px}
+.book .pay b{color:var(--ink)}
+@media (min-width:1120px){
+  .cols{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .col{display:block;cursor:pointer;transition:border-color .15s var(--ease),box-shadow .15s var(--ease)}
+  .col:hover{border-color:#8FB1A8}
+  .seg{display:none}
+}
+.col .pr small{white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-tool" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L21 13l-8 8-4-4 8-8-1.5-1.5Z"/><path d="m9 17-5 5"/></symbol>
+  <symbol id="i-cert" viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 7 5-3 5 3-1.5-7"/></symbol>
+  <symbol id="i-stage" viewBox="0 0 24 24"><path d="M4 18h4V12h4V6h8"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-codi" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="m7.5 12.3 3 3L16.5 9" stroke="#0E4A42" stroke-width="2"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <a class="logo" href="#" aria-label="Tramo, inicio"><i aria-hidden="true"></i>Tramo</a>
+    <nav><a class="btn btn-g" href="#">Soy profesionista</a><a class="btn btn-o" href="#">Entrar</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Galería: el trabajo va primero -->
+  <div class="gal" role="group" aria-label="Trabajos de Herrería Quiroz">
+    <span class="demo">Datos de demostración</span>
+    <div class="ph big" style="background:#0E4A42"><svg viewBox="0 0 120 90" fill="none" stroke="#F2B600" stroke-width="3" role="img" aria-label="Portón corredizo"><rect x="12" y="8" width="96" height="74" rx="3"/><path d="M28 8v74M44 8v74M60 8v74M76 8v74M92 8v74"/><path d="M12 82h96" stroke-width="5"/></svg></div>
+    <div class="strip">
+      <div class="ph" style="background:#E7DFC8"><svg viewBox="0 0 120 90" fill="none" stroke="#2B3B38" stroke-width="3" role="img" aria-label="Reja de ventana"><rect x="20" y="10" width="80" height="70" rx="3"/><path d="M20 35h80M20 57h80M50 10v70M70 10v70"/></svg></div>
+      <div class="ph" style="background:#2B3B38"><svg viewBox="0 0 120 90" fill="none" stroke="#F0F4F2" stroke-width="3" role="img" aria-label="Barandal"><path d="M14 74 106 30M14 54 106 10M14 74v-20M40 62v-20M66 50V30M92 38V18"/></svg></div>
+      <div class="ph" style="background:#DCEBE6"><svg viewBox="0 0 120 90" fill="none" stroke="#0E4A42" stroke-width="3" role="img" aria-label="Pérgola"><path d="M12 80V30M108 80V30M8 30h104M20 22h80M20 38h80"/></svg></div>
+      <div class="ph" style="background:#F2B600"><svg viewBox="0 0 120 90" fill="none" stroke="#16201E" stroke-width="3" role="img" aria-label="Escalera de caracol"><path d="M20 70h80M30 58h60M40 46h40M48 34h24M54 22h12"/></svg></div>
+    </div>
+    <a class="allph" href="#portafolio"><svg class="ico"><use href="#i-grid"/></svg>Ver los 24 trabajos</a>
+  </div>
+
+  <div class="layout">
+    <div style="min-width:0">
+
+      <!-- Placa de rótulo -->
+      <div class="placa" role="group" aria-label="Herrería Quiroz, desde 2011">
+        <i></i><i></i><i></i><i></i>
+        <h1>Herrería Quiroz</h1>
+        <p>Portones, rejas y estructuras · Coyoacán, CDMX</p>
+      </div>
+      <ul class="sub1">
+        <li><span class="on-chip"><i></i>Disponible ahorita</span></li>
+        <li><svg class="ico"><use href="#i-clock"/></svg>Responde en unos 20 min</li>
+        <li><span class="codi"><svg><use href="#i-codi"/></svg>Pago verificado por CoDi</span></li>
+      </ul>
+      <div class="stats">
+        <div><b class="num">38</b><span>trabajos pagados por CoDi</span></div>
+        <div><b class="num">14 años</b><span>de oficio, taller propio</span></div>
+        <div><b class="num">4.9</b><span>21 reseñas verificadas</span></div>
+      </div>
+
+      <section class="sec" aria-labelledby="t-about">
+        <h2 id="t-about">Conoce a Ramiro</h2>
+        <div class="about">
+          <div class="av" aria-hidden="true">RQ</div>
+          <div>
+            <p>Ramiro Quiroz trabaja el hierro desde hace 14 años. Fabrica en su taller de Coyoacán y instala en tu casa, con fotos de cada avance y el ticket del material.</p>
+            <p>Cobra por etapas: tú pagas cada parte con CoDi cuando la ves terminada.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="servicios" aria-labelledby="t-serv">
+        <h2 id="t-serv">Portón corredizo: elige tu paquete</h2>
+        <p class="sub">Los tres incluyen visita de medidas y factura. Cambia de paquete cuando quieras antes de aceptar.</p>
+        <div class="seg" role="tablist" aria-label="Paquete">
+          <button role="tab" aria-selected="false" data-i="0">Básico</button>
+          <button role="tab" aria-selected="true" data-i="1">Estándar</button>
+          <button role="tab" aria-selected="false" data-i="2">Completo</button>
+        </div>
+        <div class="cols" id="cols"></div>
+        <div class="modal"><svg class="ico"><use href="#i-stage"/></svg><div><b>Se paga por etapas, con CoDi</b><span>40% al aceptar, 40% al terminar la fabricación y 20% al instalar. Cada pago llega directo a la cuenta de Ramiro.</span></div></div>
+      </section>
+
+      <section class="sec" id="portafolio" aria-labelledby="t-prep">
+        <h2 id="t-prep">Preparación y garantía</h2>
+        <div class="two" style="margin-top:14px;display:grid;gap:24px">
+          <ul class="list">
+            <li><svg class="ico"><use href="#i-cert"/></svg><div><b>Soldadura MIG y electrodo</b><span>14 años de taller y obra.</span></div></li>
+            <li><svg class="ico"><use href="#i-cert"/></svg><div><b>Trabajo en alturas</b><span>Curso de seguridad al día.</span></div></li>
+            <li><svg class="ico"><use href="#i-tool"/></svg><div><b>Taller propio</b><span>Corte y plegado en el mismo lugar.</span></div></li>
+          </ul>
+          <div class="garantia">
+            <span class="pill">Garantía del profesionista</span>
+            <h3>6 meses en soldadura y chapa</h3>
+            <p>Si algo falla por el trabajo de Ramiro, lo revisa de nuevo sin cobrar mano de obra. Puedes pedirlo desde tu pedido.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" aria-labelledby="t-zona">
+        <h2 id="t-zona">Dónde trabaja</h2>
+        <p class="sub">Hasta 12 km desde su taller en Coyoacán.</p>
+        <div class="zona" role="img" aria-label="Mapa esquemático de la zona de cobertura">
+          <svg viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="640" height="360" fill="#F0F4F2"/><path d="M0 250C120 200 220 290 330 240S530 170 640 210" stroke="#fff" stroke-width="16" fill="none"/><path d="M170 0C210 120 150 230 220 360" stroke="#fff" stroke-width="11" fill="none"/><path d="M430 0C400 100 470 210 440 360" stroke="#fff" stroke-width="11" fill="none"/><circle cx="320" cy="190" r="128" fill="#0E4A42" fill-opacity=".14" stroke="#0E4A42" stroke-width="2.5"/><circle cx="320" cy="190" r="13" fill="#F2B600" stroke="#16201E" stroke-width="3"/></svg>
+        </div>
+        <div class="tags"><span class="tag">Coyoacán</span><span class="tag">Del Valle</span><span class="tag">Narvarte</span><span class="tag">Portales</span></div>
+      </section>
+
+      <section class="sec" id="resenas" aria-labelledby="t-rev" style="border:0">
+        <h2 id="t-rev">Reseñas de pedidos pagados</h2>
+        <p class="sub">Solo opinan quienes pagaron con CoDi en Tramo. Estas reseñas son de demostración.</p>
+        <div class="rv">
+          <article class="rev"><div class="who"><i>C</i><div><b>Cliente de ejemplo</b><span>Del Valle · hace 2 semanas</span></div></div><p>Llegó puntual con el material y el portón quedó alineado al primer intento.</p><span class="codi"><svg><use href="#i-codi"/></svg>Pagado por CoDi</span></article>
+          <article class="rev"><div class="who"><i>C</i><div><b>Cliente de ejemplo</b><span>Narvarte · hace 2 meses</span></div></div><p>Mandó fotos de cada avance y los tickets del material antes de cobrar la segunda etapa.</p><span class="codi"><svg><use href="#i-codi"/></svg>Pagado por CoDi</span></article>
+        </div>
+      </section>
+    </div>
+
+    <aside class="book" aria-label="Pedir servicio">
+      <div class="fr" id="bk-fr">Paquete Estándar</div>
+      <div class="pr num" id="bk-pr">$11,900 <small>MXN</small></div>
+      <div class="btns">
+        <a class="btn btn-p btn-block" href="#">Pedir cotización</a>
+        <a class="btn btn-o btn-block" href="#"><svg class="ico"><use href="#i-cal"/></svg>Reservar visita · $350</a>
+        <a class="btn btn-g btn-block" href="#"><svg class="ico"><use href="#i-chat"/></svg>Escribirle a Ramiro</a>
+      </div>
+      <div class="pay"><svg class="ico"><use href="#i-codi"/></svg><span><b>Directo a su cuenta, sin comisión.</b> Pagas con CoDi cada etapa. Tramo nunca guarda tu dinero.</span></div>
+    </aside>
+  </div>
+</main>
+<p class="foot">Todo el contenido de esta página es de demostración: nombres, fotos, precios y reseñas.</p>
+
+<div class="mbar">
+  <div><div class="fr" id="mb-fr">Estándar desde</div><div class="pr num" id="mb-pr">$11,900</div></div>
+  <a class="btn btn-p" href="#">Pedir cotización</a>
+</div>
+
+<script>
+const PK=[
+ {n:'Básico',p:8500,t:'Para un acceso sencillo.',r:[['Largo máximo','3 m'],['Motor y control',null],['Primario anticorrosivo',true],['Acabado en esmalte',null],['Seguimiento a 30 días',null]]},
+ {n:'Estándar',p:11900,t:'El más pedido para casa.',r:[['Largo máximo','4 m'],['Motor y control',true],['Primario anticorrosivo',true],['Acabado en esmalte',null],['Seguimiento a 30 días',null]]},
+ {n:'Completo',p:15400,t:'Listo para durar años.',r:[['Largo máximo','5 m'],['Motor y control',true],['Primario anticorrosivo',true],['Acabado en esmalte',true],['Seguimiento a 30 días',true]]}
+];
+const mx=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+const $=s=>document.querySelector(s);
+let cur=1;
+function draw(){
+  $('#cols').innerHTML=PK.map((k,i)=>`<div class="col${i===cur?' on':''}" data-i="${i}"><h3>${k.n}</h3><div class="pr num">${mx.format(k.p)} <small>MXN</small></div><p class="tg">${k.t}</p><dl>${k.r.map(([a,b])=>`<div class="rw"><dt>${a}</dt><dd>${b===true?'<svg class="ico ok" aria-label="Incluido"><use href="#i-check"/></svg>':b===null?'<span class="no">No incluye</span>':b}</dd></div>`).join('')}</dl></div>`).join('');
+  document.querySelectorAll('.col').forEach(c=>c.addEventListener('click',()=>pick(+c.dataset.i)));
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.i===cur));
+  const k=PK[cur];
+  $('#bk-fr').textContent='Paquete '+k.n;$('#bk-pr').innerHTML=mx.format(k.p)+' <small>MXN</small>';
+  $('#mb-fr').textContent=k.n+' desde';$('#mb-pr').textContent=mx.format(k.p);
+}
+function pick(i){cur=i;draw()}
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>pick(+b.dataset.i)));
+draw();
+</script>
+</body>
+</html>

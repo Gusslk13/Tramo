@@ -6,6 +6,7 @@ import { HeaderBarragan } from '@/components/HeaderBarragan';
 import { BottomNav } from '@/components/BottomNav';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgressBar } from '@/components/StageProgressBar';
+import { esProyectoDemo } from '@/lib/format';
 
 export const revalidate = 0;
 
@@ -27,15 +28,20 @@ export default async function PedidoEspecialistaPage({
   const etapas = proyecto.etapas ? [...proyecto.etapas].sort((a: any, b: any) => a.numero - b.numero) : [];
   const eventos = proyecto.linea_tiempo ? [...proyecto.linea_tiempo].sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime()) : [];
 
-  // Etapa en chamba o pendiente para la cual se pueden subir avances
-  const etapaParaSubir = etapas.find((e: any) => e.estado === 'en_chamba' || e.estado === 'cambios_solicitados' || e.estado === 'pendiente');
+  // Las etapas van en orden: solo cuenta la primera que aún no está pagada.
+  // Así nunca se puede subir la Etapa 3 mientras la 2 siga sin cobrarse.
+  const etapaActual = etapas.find((e: any) => e.estado !== 'pagada');
+  const etapaEnRevision = etapaActual?.estado === 'en_revision' ? etapaActual : null;
+  const etapaParaSubir =
+    etapaActual && etapaActual.estado !== 'en_revision' ? etapaActual : null;
 
   return (
     <div className="flex flex-col relative pb-32">
       <HeaderBarragan
         tag="Taller · Vista especialista"
         title={proyecto.titulo}
-        backHref="/"
+        backHref="/app"
+        demo={esProyectoDemo(proyecto.id)}
         subtitle={`Cliente: ${proyecto.cliente_nombre} · ${proyecto.cliente_telefono}`}
       />
 
@@ -102,6 +108,21 @@ export default async function PedidoEspecialistaPage({
               <span className="material-symbols-outlined text-[18px]">upload</span>
               <span>Tomar fotos y enviar entrega</span>
             </Link>
+          </div>
+        )}
+
+        {/* Etapa en revisión: no se sube la siguiente hasta que el cliente pague */}
+        {etapaEnRevision && (
+          <div
+            role="status"
+            className="p-gutter-md bg-surface-container border border-outline-variant rounded-xl flex items-center gap-2 shadow-sm"
+          >
+            <span className="material-symbols-outlined text-secondary text-[24px]" aria-hidden="true">
+              hourglass_top
+            </span>
+            <p className="font-title text-title-md text-on-surface">
+              Esperando que el cliente revise la Etapa {etapaEnRevision.numero}
+            </p>
           </div>
         )}
 

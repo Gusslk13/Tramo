@@ -1,6 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 
+/**
+ * Respuesta PÚBLICA: la ve cualquiera que tenga el enlace.
+ * Se piden columnas explícitas para que nunca salgan la CLABE ni los teléfonos
+ * del especialista ni del cliente, aunque la tabla gane columnas nuevas.
+ */
+const COLUMNAS_PROYECTO_PUBLICO = [
+  'id',
+  'token_publico',
+  'especialista_id',
+  'titulo',
+  'descripcion',
+  'cliente_nombre',
+  'monto_total',
+  'estado',
+  'fecha_aceptacion',
+  'created_at',
+  'updated_at',
+].join(', ');
+
 export async function GET(
   req: NextRequest,
   { params }: { params: { token: string } }
@@ -8,11 +27,15 @@ export async function GET(
   try {
     const { token } = params;
 
-    const { data: proyecto, error } = await supabase
+    const { data, error } = await supabase
       .from('proyectos')
-      .select('*, especialista:especialistas(*), etapas(*), linea_tiempo(*), avances(*)')
+      .select(
+        `${COLUMNAS_PROYECTO_PUBLICO}, especialista:especialistas(nombre_negocio, oficio), etapas(*), linea_tiempo(*), avances(*)` as string
+      )
       .eq('token_publico', token)
       .single();
+    // El select se arma con texto, así que el tipo se declara a mano.
+    const proyecto = data as any;
 
     if (error || !proyecto) {
       return NextResponse.json({ error: 'Cotización o pedido no encontrado' }, { status: 404 });

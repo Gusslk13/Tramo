@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tramo · 3 propuestas de paleta</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#ECEAE6;color:#1B1B1F;padding:32px 20px 64px}
+h1{font-size:28px;margin-bottom:6px}
+.lead{color:#4a4a52;max-width:62ch;margin-bottom:28px;line-height:1.5}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:28px;max-width:1240px;margin:0 auto}
+.opt{background:#fff;border-radius:20px;padding:22px;box-shadow:0 2px 18px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:16px;min-width:0}
+.opt h2{font-size:21px}
+.opt p.d{font-size:14px;color:#4a4a52;line-height:1.45}
+.sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sw div{border-radius:10px;padding:10px 8px;font-size:12px;line-height:1.3;border:1px solid rgba(0,0,0,.08)}
+.sw b{display:block;font-size:12.5px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.lbl{font-size:12px;font-weight:600;color:#4a4a52;margin-bottom:6px}
+/* hero */
+.hero{border-radius:16px;overflow:hidden;background:var(--pri);color:#fff;padding:22px 20px 24px;position:relative}
+.hero:after{content:"";position:absolute;right:0;top:0;bottom:0;width:26px;background:var(--acc)}
+.hero .in{position:relative;z-index:1;padding-right:34px}
+.hero .tag{display:inline-block;font-size:11.5px;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.hero h3{font-size:25px;line-height:1.1;margin-bottom:10px}
+.hero p{font-size:13.5px;line-height:1.45;opacity:.92;margin-bottom:16px}
+.btn{display:inline-block;background:var(--acc);color:#fff;font-weight:600;font-size:13.5px;border-radius:99px;padding:10px 18px}
+/* app especialista */
+.phone{width:100%;max-width:300px;margin:0 auto;border-radius:30px;background:#0A0A0A;padding:9px}
+.scr{border-radius:22px;overflow:hidden;background:var(--bg)}
+.top{background:var(--pri);color:#fff;padding:20px 40px 24px 16px;position:relative}
+.top:after{content:"";position:absolute;right:0;top:0;bottom:0;width:22px;background:var(--acc)}
+.top small{font-size:11px;opacity:.85;display:block;margin-bottom:4px}
+.top h4{font-size:19px;line-height:1.1}
+.body{padding:0 12px 14px;margin-top:-12px;position:relative}
+.card{background:#fff;border:1px solid rgba(0,0,0,.09);border-radius:14px;padding:11px;margin-bottom:10px;font-size:12px}
+.fin{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fin b{display:block;font-size:19px}
+.rv{color:var(--revc)}.pg{color:var(--pagc)}
+.pill{display:inline-block;border-radius:99px;padding:3px 9px;font-size:11px;font-weight:600}
+.pill.r{background:var(--revb);color:var(--revc)}
+.pill.p{background:var(--pagb);color:var(--pagc)}
+.bar{display:flex;gap:3px;margin:8px 0 6px}
+.bar i{flex:1;height:6px;border-radius:3px;background:#ddd}
+.bar i.p{background:var(--pagc)}.bar i.r{background:var(--revc)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.fab{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:8px 14px;font-size:12px;font-weight:600}
+.pick{font-size:13px;color:#4a4a52}
+</style>
+</head>
+<body>
+<h1>Tramo · tres propuestas de paleta</h1>
+<p class="lead">Ninguna usa dorado ni amarillo. Cada una cambia el color de “en revisión” a un tono que no es amarillo, y ninguna junta verde, blanco y rojo. El contraste de texto sobre cada color pasa WCAG AA (mínimo 4.5:1). Dime cuál aplico en toda la app: A, B o C.</p>
+
+<div class="grid">
+
+<!-- A -->
+<section class="opt" style="--pri:#1F3FA0;--acc:#C42E6E;--bg:#F6F1EA;--revc:#A63F12;--revb:#FDE9DF;--pagc:#0D6040;--pagb:#DDF3E8">
+  <h2>A · Cobalto y rosa Barragán</h2>
+  <p class="d">La más cercana a lo que ya ves: cobalto de talavera con rosa mexicano. Cálida y formal. Fondo de cantera clara.</p>
+  <div class="sw">
+    <div style="background:#1F3FA0;color:#fff"><b>Principal</b>#1F3FA0</div>
+    <div style="background:#C42E6E;color:#fff"><b>Acento</b>#C42E6E</div>
+    <div style="background:#F6F1EA"><b>Fondo</b>#F6F1EA</div>
+    <div style="background:#FDE9DF;color:#A63F12"><b>En revisión</b>coral #A63F12</div>
+    <div style="background:#DDF3E8;color:#0D6040"><b>Pagado</b>#0D6040</div>
+    <div style="background:#fff"><b>Texto</b>#1B1B1F</div>
+  </div>
+  <div><div class="lbl">Hero de la landing</div>
+    <div class="hero"><div class="in"><span class="tag">Hackatón México 2026 · CoDi vía Pey</span><h3>Cobra cada etapa de tu chamba, al instante</h3><p>Cotiza por etapas y cobra cada avance con CoDi, directo a tu cuenta.</p><span class="btn">Ver el demo</span></div></div></div>
+  <div><div class="lbl">Inicio del especialista (móvil)</div>
+    <div class="phone"><div class="scr">
+      <div class="top"><small>Tramo · Taller activo</small><h4>Buenas, Herrería Hernández</h4></div>
+      <div class="body">
+        <div class="card fin"><div>Por cobrar<b>$8,000</b></div><div>Cobrado<b class="pg">$4,000</b></div></div>
+        <div class="card"><div class="row"><strong>Portón de herrería</strong><span class="pill r">En revisión</span></div>
+          <div class="bar"><i class="p"></i><i class="r"></i><i></i></div>
+          <div class="row"><span>1 de 3 pagadas</span><span class="pill p">Pagado</span></div></div>
+        <span class="fab">+ Nueva cotización</span>
+      </div></div></div></div>
+</section>
+
+<!-- B -->
+<section class="opt" style="--pri:#2B3A67;--acc:#B5472B;--bg:#F7F3EE;--revc:#5B3F9E;--revb:#ECE6F8;--pagc:#0F6B58;--pagb:#DCF1EC">
+  <h2>B · Añil y terracota</h2>
+  <p class="d">Azul añil profundo con terracota de barro cocido. Sobria y artesanal. “En revisión” en lila.</p>
+  <div class="sw">
+    <div style="background:#2B3A67;color:#fff"><b>Principal</b>#2B3A67</div>
+    <div style="background:#B5472B;color:#fff"><b>Acento</b>#B5472B</div>
+    <div style="background:#F7F3EE"><b>Fondo</b>#F7F3EE</div>
+    <div style="background:#ECE6F8;color:#5B3F9E"><b>En revisión</b>lila #5B3F9E</div>
+    <div style="background:#DCF1EC;color:#0F6B58"><b>Pagado</b>#0F6B58</div>
+    <div style="background:#fff"><b>Texto</b>#1B1B1F</div>
+  </div>
+  <div><div class="lbl">Hero de la landing</div>
+    <div class="hero"><div class="in"><span class="tag">Hackatón México 2026 · CoDi vía Pey</span><h3>Cobra cada etapa de tu chamba, al instante</h3><p>Cotiza por etapas y cobra cada avance con CoDi, directo a tu cuenta.</p><span class="btn">Ver el demo</span></div></div></div>
+  <div><div class="lbl">Inicio del especialista (móvil)</div>
+    <div class="phone"><div class="scr">
+      <div class="top"><small>Tramo · Taller activo</small><h4>Buenas, Herrería Hernández</h4></div>
+      <div class="body">
+        <div class="card fin"><div>Por cobrar<b>$8,000</b></div><div>Cobrado<b class="pg">$4,000</b></div></div>
+        <div class="card"><div class="row"><strong>Portón de herrería</strong><span class="pill r">En revisión</span></div>
+          <div class="bar"><i class="p"></i><i class="r"></i><i></i></div>
+          <div class="row"><span>1 de 3 pagadas</span><span class="pill p">Pagado</span></div></div>
+        <span class="fab">+ Nueva cotización</span>
+      </div></div></div></div>
+</section>
+
+<!-- C -->
+<section class="opt" style="--pri:#17343C;--acc:#6B3FA0;--bg:#F5F4F8;--revc:#1B5E91;--revb:#E1EFFA;--pagc:#176B3A;--pagb:#E0F3E6">
+  <h2>C · Pizarra y jacaranda</h2>
+  <p class="d">Verde-azul oscuro de pizarra con el lila de las jacarandas de la Ciudad de México. Moderna y fresca. “En revisión” en azul claro.</p>
+  <div class="sw">
+    <div style="background:#17343C;color:#fff"><b>Principal</b>#17343C</div>
+    <div style="background:#6B3FA0;color:#fff"><b>Acento</b>#6B3FA0</div>
+    <div style="background:#F5F4F8"><b>Fondo</b>#F5F4F8</div>
+    <div style="background:#E1EFFA;color:#1B5E91"><b>En revisión</b>azul #1B5E91</div>
+    <div style="background:#E0F3E6;color:#176B3A"><b>Pagado</b>#176B3A</div>
+    <div style="background:#fff"><b>Texto</b>#1B1B1F</div>
+  </div>
+  <div><div class="lbl">Hero de la landing</div>
+    <div class="hero"><div class="in"><span class="tag">Hackatón México 2026 · CoDi vía Pey</span><h3>Cobra cada etapa de tu chamba, al instante</h3><p>Cotiza por etapas y cobra cada avance con CoDi, directo a tu cuenta.</p><span class="btn">Ver el demo</span></div></div></div>
+  <div><div class="lbl">Inicio del especialista (móvil)</div>
+    <div class="phone"><div class="scr">
+      <div class="top"><small>Tramo · Taller activo</small><h4>Buenas, Herrería Hernández</h4></div>
+      <div class="body">
+        <div class="card fin"><div>Por cobrar<b>$8,000</b></div><div>Cobrado<b class="pg">$4,000</b></div></div>
+        <div class="card"><div class="row"><strong>Portón de herrería</strong><span class="pill r">En revisión</span></div>
+          <div class="bar"><i class="p"></i><i class="r"></i><i></i></div>
+          <div class="row"><span>1 de 3 pagadas</span><span class="pill p">Pagado</span></div></div>
+        <span class="fab">+ Nueva cotización</span>
+      </div></div></div></div>
+</section>
+
+</div>
+</body>
+</html>
