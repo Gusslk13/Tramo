@@ -621,6 +621,12 @@ export default function LandingPage() {
               <span className="material-symbols-outlined text-[18px]">timeline</span>
               <span>Ejemplo portón $12,000</span>
             </Link>
+            <Link href="/privacidad" className="text-on-surface-variant hover:text-secondary hover:underline">
+              Aviso de privacidad
+            </Link>
+            <Link href="/terminos" className="text-on-surface-variant hover:text-secondary hover:underline">
+              Términos
+            </Link>
             <a
               href="#repositorio"
               className="text-on-surface-variant hover:text-secondary flex items-center gap-1"
