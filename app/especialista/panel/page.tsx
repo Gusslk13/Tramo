@@ -113,8 +113,10 @@ export default function PanelEspecialistaPage() {
           <h2 id="herramientas" className="font-display text-headline-md text-ink">
             Herramientas
           </h2>
-          <ul className="mt-4 grid gap-4 sm:grid-cols-3">
+          <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {[
+              { href: '/especialista/oferta', t: 'Oferta personalizada', d: 'Arma una cotización por etapas para el chat.' },
+              { href: '/especialista/avance', t: 'Subir avance', d: 'Fotos y ticket de material de una etapa.' },
               { href: '/especialista/horas', t: 'Registrar horas', d: 'Para trabajos que cobras por hora.' },
               { href: '/especialista/qr', t: 'Mi QR imprimible', d: 'Un cartel para tu taller o camioneta.' },
               { href: '/especialista/historial', t: 'Historial de cobros', d: 'Descárgalo para tu contabilidad.' },
