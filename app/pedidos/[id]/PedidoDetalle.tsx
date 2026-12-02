@@ -78,7 +78,7 @@ export function PedidoDetalle({ pedido }: { pedido: PedidoCliente }) {
 
   return (
     <main className="mx-auto max-w-pagina px-5 pb-20 pt-6 sm:px-8">
-      <Link href="/pedidos" className="text-label-md text-ink-soft hover:text-cobalt">
+      <Link href="/pedidos" className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
         ← Mis pedidos
       </Link>
 

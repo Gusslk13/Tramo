@@ -29,7 +29,7 @@ export const HeaderBarragan: React.FC<HeaderBarraganProps> = ({
         {backHref && (
           <Link 
             href={backHref}
-            className="inline-flex items-center gap-1 text-secondary-container hover:text-white text-label-sm font-label mb-1 transition-colors"
+            className="inline-flex min-h-[44px] items-center gap-1 text-secondary-container hover:text-white text-label-sm font-label mb-1 transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">arrow_back</span>
             <span>Volver</span>

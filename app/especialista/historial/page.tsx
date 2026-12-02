@@ -36,7 +36,7 @@ export default function HistorialPage() {
         <EspecialistaHeader />
       </div>
       <main className="mx-auto max-w-pagina px-5 pb-16 pt-8 sm:px-8">
-        <Link href="/especialista/panel" className="text-label-md text-ink-soft hover:text-cobalt print:hidden">
+        <Link href="/especialista/panel" className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt print:hidden">
           ← Panel
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">

@@ -31,7 +31,7 @@ export default function QrImprimiblePage() {
       </div>
       <main className="mx-auto max-w-2xl px-5 pb-16 pt-8 sm:px-8 print:max-w-none print:p-0">
         <div className="print:hidden">
-          <Link href="/especialista/panel" className="text-label-md text-ink-soft hover:text-cobalt">
+          <Link href="/especialista/panel" className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
             ← Panel
           </Link>
           <div className="mt-3 flex flex-wrap items-center gap-3">

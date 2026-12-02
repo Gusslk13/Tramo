@@ -96,7 +96,7 @@ export default function ExplorarPage() {
               type="search"
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
-              placeholder="Portón, fuga, centro de carga, colonia…"
+              placeholder="Portón, fuga, colonia…"
               className="min-h-[56px] w-full rounded-full border border-line bg-paper pl-12 pr-5 text-body-lg text-ink shadow-suave placeholder:text-ink-faint hover:border-line-strong focus:border-cobalt focus:outline-none focus:ring-4 focus:ring-cobalt/15"
             />
           </div>
@@ -104,7 +104,7 @@ export default function ExplorarPage() {
 
         {/* Filtros */}
         <div className="mt-5 flex flex-col gap-3">
-          <div role="group" aria-label="Oficio" className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+          <div role="group" aria-label="Oficio" className="flex flex-wrap gap-2">
             {oficios.map((o) => (
               <button
                 key={o}
@@ -112,7 +112,7 @@ export default function ExplorarPage() {
                 aria-pressed={oficio === o}
                 onClick={() => setOficio(o)}
                 className={cn(
-                  'inline-flex min-h-[40px] flex-none items-center rounded-full border px-4 text-label-md transition-colors duration-state-change',
+                  'inline-flex min-h-[44px] items-center rounded-full border px-4 text-label-md transition-colors duration-state-change',
                   oficio === o
                     ? 'border-cobalt bg-cobalt text-white'
                     : 'border-line bg-paper text-ink hover:border-cobalt hover:text-cobalt',
@@ -162,7 +162,7 @@ export default function ExplorarPage() {
                 aria-pressed={vista === id}
                 onClick={() => setVista(id)}
                 className={cn(
-                  'inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-4 text-label-md transition-colors duration-state-change',
+                  'inline-flex min-h-[44px] items-center gap-1.5 rounded-full px-4 text-label-md transition-colors duration-state-change',
                   vista === id ? 'bg-cobalt text-white' : 'text-ink-soft hover:text-ink',
                 )}
               >
@@ -190,9 +190,9 @@ export default function ExplorarPage() {
               }
             />
           ) : vista === 'lista' ? (
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {resultados.map((p) => (
-                <li key={p.id}>
+                <li key={p.id} className="min-w-0">
                   <ProfessionalCard profesionista={p} className="h-full" />
                 </li>
               ))}

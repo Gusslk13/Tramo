@@ -18,7 +18,7 @@ export default function VisitaPage({ params }: { params: { slug: string } }) {
     <div className="min-h-screen bg-canvas">
       <ClienteHeader />
       <main className="mx-auto max-w-2xl px-5 pb-16 pt-6 sm:px-8">
-        <Link href={`/profesionistas/${pro.slug}`} className="text-label-md text-ink-soft hover:text-cobalt">
+        <Link href={`/profesionistas/${pro.slug}`} className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
           ← {pro.nombre_negocio}
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">

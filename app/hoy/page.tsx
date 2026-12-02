@@ -57,9 +57,9 @@ export default function HoyPage() {
               descripcion="Quita el filtro para ver a todos los que sí lo están, o explora y agenda para otro día."
             />
           ) : (
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid grid-cols-[minmax(0,1fr)] gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {lista.map((p) => (
-                <li key={p.id}>
+                <li key={p.id} className="min-w-0">
                   <ProfessionalCard profesionista={p} className="h-full" />
                 </li>
               ))}

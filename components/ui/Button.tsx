@@ -28,7 +28,7 @@ const variantes: Record<Variante, string> = {
 };
 
 const tamanos: Record<Tamano, string> = {
-  sm: 'min-h-[36px] px-4 text-label-md',
+  sm: 'min-h-[44px] px-4 text-label-md',
   md: 'min-h-[44px] px-5 text-label-lg',
   lg: 'min-h-[52px] px-7 text-title-md',
 };

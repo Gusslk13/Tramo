@@ -15,7 +15,7 @@ export function LegalLayout({
   return (
     <div className="min-h-screen bg-canvas">
       <header className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5 sm:px-8">
-        <Link href="/" aria-label="Tramo, ir al inicio">
+        <Link href="/" aria-label="Tramo, ir al inicio" className="inline-flex min-h-[44px] min-w-[44px] items-center">
           <span className="hidden sm:inline-flex">
             <Logo />
           </span>
