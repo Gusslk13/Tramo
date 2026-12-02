@@ -605,7 +605,7 @@ export default function LandingPage() {
               Hecho para el Hackatón México 2026 · Pagos con CoDi® vía Pey
             </p>
             <p className="font-mono text-label-md text-on-surface-variant">
-              Equipo: [NOMBRE] · [NOMBRE] · [NOMBRE]
+              Hecho por Gustavo Trejo García
             </p>
           </div>
 
@@ -627,13 +627,6 @@ export default function LandingPage() {
             <Link href="/terminos" className="text-on-surface-variant hover:text-secondary hover:underline">
               Términos
             </Link>
-            <a
-              href="#repositorio"
-              className="text-on-surface-variant hover:text-secondary flex items-center gap-1"
-            >
-              <span className="material-symbols-outlined text-[18px]">code</span>
-              <span>Repositorio [URL_REPOSITORIO]</span>
-            </a>
           </div>
         </div>
       </footer>
