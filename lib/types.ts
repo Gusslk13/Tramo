@@ -238,3 +238,32 @@ export interface ReciboPago {
   metodo: 'CoDi';
   referencia: string;
 }
+
+export interface EtapaPedido {
+  nombre: string;
+  monto: number;
+  estado: EstadoVisual;
+}
+
+export interface MaterialPedido {
+  id: string;
+  concepto: string;
+  monto: number;
+  /** Fecha ya formateada del ticket que subió el profesionista. */
+  fecha_ticket: string;
+}
+
+export interface PedidoCliente {
+  id: string;
+  titulo: string;
+  profesionista_slug: string;
+  profesionista_nombre: string;
+  estado: EstadoVisual;
+  estado_texto: string;
+  monto_total: number;
+  etapas: EtapaPedido[];
+  hitos: HitoLineaTiempo[];
+  materiales: MaterialPedido[];
+  garantia?: { meses: number; cubre: string; vigente_hasta: string };
+  recibos: ReciboPago[];
+}

@@ -6,7 +6,11 @@ import { usePathname } from 'next/navigation';
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   // Páginas de ancho completo (landing y sistema de diseño); el resto vive en el marco móvil v1
-  const isLanding = pathname === '/' || pathname?.startsWith('/design-system');
+  const anchoCompleto = ['/explorar', '/hoy', '/profesionistas', '/servicios', '/chat', '/comparar', '/pedidos'];
+  const isLanding =
+    pathname === '/' ||
+    pathname?.startsWith('/design-system') ||
+    anchoCompleto.some((r) => pathname?.startsWith(r));
 
   if (isLanding) {
     return (

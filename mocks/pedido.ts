@@ -75,3 +75,74 @@ export const reciboEjemplo: ReciboPago = {
   metodo: 'CoDi',
   referencia: '4821907',
 };
+
+import type { PedidoCliente } from '@/lib/types';
+
+/** Pedidos de demostración para "Mis pedidos". */
+export const pedidosEjemplo: PedidoCliente[] = [
+  {
+    id: 'ped-porton',
+    titulo: 'Portón corredizo 3.5 m',
+    profesionista_slug: 'herreria-quiroz',
+    profesionista_nombre: 'Herrería Quiroz',
+    estado: 'en_revision',
+    estado_texto: 'Avance por revisar',
+    monto_total: 12400,
+    etapas: [
+      { nombre: 'Anticipo', monto: 4960, estado: 'pagado' },
+      { nombre: 'Fabricación', monto: 4960, estado: 'en_revision' },
+      { nombre: 'Instalación', monto: 2480, estado: 'pendiente' },
+    ],
+    hitos: hitosEjemplo,
+    materiales: [
+      { id: 'mat1', concepto: 'Perfil tubular y lámina calibre 14', monto: 3180, fecha_ticket: '28 nov' },
+      { id: 'mat2', concepto: 'Rieles, ruedas y herrajes', monto: 1240, fecha_ticket: '29 nov' },
+    ],
+    garantia: { meses: 6, cubre: 'soldadura y chapa', vigente_hasta: 'Se activa al entregar' },
+    recibos: [
+      {
+        ...reciboEjemplo,
+        folio: 'TR-000121',
+        fecha: '28 nov 2026, 19:14',
+        etapa: 'Anticipo',
+        monto: 4960,
+        referencia: '4819002',
+      },
+    ],
+  },
+  {
+    id: 'ped-reja',
+    titulo: 'Reja de ventana',
+    profesionista_slug: 'herreria-quiroz',
+    profesionista_nombre: 'Herrería Quiroz',
+    estado: 'pagado',
+    estado_texto: 'Entregado y pagado',
+    monto_total: 1800,
+    etapas: [{ nombre: 'Pago único', monto: 1800, estado: 'pagado' }],
+    hitos: [
+      { id: 'r1', titulo: 'Cotización aceptada', fecha: '2 nov, 12:10', situacion: 'hecho' },
+      {
+        id: 'r2',
+        titulo: 'Pago único con CoDi',
+        descripcion: '$1,800.00 directo a la cuenta de Ramiro.',
+        fecha: '2 nov, 12:12',
+        situacion: 'hecho',
+        estado: 'pagado',
+      },
+      { id: 'r3', titulo: 'Reja instalada y entregada', fecha: '6 nov, 17:30', situacion: 'hecho' },
+    ],
+    materiales: [{ id: 'mat3', concepto: 'Varilla cuadrada y esmalte', monto: 560, fecha_ticket: '3 nov' }],
+    garantia: { meses: 6, cubre: 'soldadura y chapa', vigente_hasta: '6 may 2027' },
+    recibos: [
+      {
+        ...reciboEjemplo,
+        folio: 'TR-000094',
+        fecha: '2 nov 2026, 12:12',
+        etapa: 'Pago único',
+        concepto: 'Reja de ventana',
+        monto: 1800,
+        referencia: '4770311',
+      },
+    ],
+  },
+];
