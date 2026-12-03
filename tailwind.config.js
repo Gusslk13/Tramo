@@ -112,7 +112,6 @@ module.exports = {
         body: ['var(--font-body)', '"Archivo"', 'system-ui', 'sans-serif'],
         label: ['var(--font-body)', '"Archivo"', 'system-ui', 'sans-serif'],
         sans: ['var(--font-body)', '"Archivo"', 'system-ui', 'sans-serif'],
-        juego: ['var(--font-juego)', 'ui-monospace', 'monospace'],
         mono: ['ui-monospace', '"SFMono-Regular"', 'Menlo', 'Consolas', 'monospace'],
       },
       fontSize: {

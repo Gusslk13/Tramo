@@ -143,9 +143,3 @@
 /* Landing: punto del dinero que viaja */
 @keyframes viaje { from { left: 0; } to { left: calc(100% - 1rem); } }
 .viaje-punto { animation: viaje 2.8s var(--ease-fuerte) infinite; }
-
-/* Tutorial del demo */
-@keyframes tutoLate { 50% { transform: scale(1.03); } }
-@keyframes tutoFlecha { 50% { transform: translateY(6px); } }
-.tuto-late { animation: tutoLate 1.2s ease-in-out infinite; }
-.tuto-flecha { animation: tutoFlecha 0.8s ease-in-out infinite; }

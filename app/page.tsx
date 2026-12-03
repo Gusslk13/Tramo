@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Check, Gamepad2, LayoutDashboard, X } from 'lucide-react';
+import { ArrowRight, Check, LayoutDashboard, ListChecks, X } from 'lucide-react';
 import { Logo } from '@/components/ui';
 import { Calculadora } from '@/components/landing/Calculadora';
 import { FaqAccordion } from '@/components/landing/FaqAccordion';
@@ -33,14 +33,14 @@ export default function LandingPage() {
           <Link href="/" aria-label="Tramo, inicio" className="inline-flex min-h-[44px] items-center">
             <Logo />
           </Link>
-          <nav aria-label="Secciones" className="hidden gap-8 text-label-lg text-ink-soft md:flex">
+          <nav aria-label="Secciones" className="hidden gap-6 text-label-lg text-ink-soft lg:flex xl:gap-8">
             <a href="#recorrido" className="hover:text-ink">Cómo funciona</a>
             <a href="#calculadora" className="hover:text-ink">Calculadora</a>
             <a href="#codi" className="hover:text-ink">Cómo viaja el dinero</a>
             <a href="#preguntas" className="hover:text-ink">Preguntas</a>
             <Link href="/explorar" className="hover:text-ink">Buscar especialista</Link>
           </nav>
-          <Link href="/demo" className={`${boton} min-h-[44px] whitespace-nowrap bg-ink px-3 text-white min-[380px]:px-4 hover:bg-cobalt`}>
+          <Link href="/demo" className={`${boton} min-h-[44px] whitespace-nowrap bg-ink px-3 text-white min-[380px]:px-4 hover:bg-cobalt max-[339px]:!px-2 max-[339px]:!text-[13px]`}>
             Probar el demo
           </Link>
         </div>
@@ -73,7 +73,7 @@ export default function LandingPage() {
 
             <div className="mt-7 flex animate-entra flex-col gap-3 [animation-delay:190ms] sm:flex-row">
               <Link href="/demo/nuevo" className={`${boton} bg-cobalt text-white hover:bg-cobalt-700`}>
-                Aprender jugando <ArrowRight className="h-5 w-5" aria-hidden />
+                Ver cómo funciona <ArrowRight className="h-5 w-5" aria-hidden />
               </Link>
               <Link href="/demo/activo" className={`${boton} border-2 border-line-strong text-ink hover:border-ink`}>
                 Ver un taller funcionando
@@ -170,30 +170,30 @@ export default function LandingPage() {
 
         <section id="probar" className="scroll-mt-16 border-t border-line">
           <div className="mx-auto max-w-pagina px-5 py-16 sm:px-8">
-            <h2 className="max-w-[16ch] font-display text-[34px] font-black leading-[0.98] tracking-tight sm:text-[72px]">
+            <h2 className="max-w-[16ch] font-display text-[30px] font-black min-[340px]:text-[34px] leading-[0.98] tracking-tight sm:text-[72px]">
               Pruébalo sin registrarte
             </h2>
             <div className="mt-12 grid gap-5 md:grid-cols-2">
               <Link
                 href="/demo/nuevo"
-                className="group rounded-2xl bg-cobalt p-8 text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[.99]"
+                className="group min-w-0 rounded-2xl bg-cobalt p-5 sm:p-8 text-white transition-transform duration-200 hover:-translate-y-0.5 active:scale-[.99]"
               >
-                <Gamepad2 className="h-10 w-10" strokeWidth={1.5} aria-hidden />
-                <h3 className="mt-8 font-display text-[30px] font-extrabold leading-tight">Aprender jugando</h3>
+                <ListChecks className="h-10 w-10" strokeWidth={1.5} aria-hidden />
+                <h3 className="mt-8 font-display text-[25px] font-extrabold leading-tight sm:text-[30px]">Paso a paso</h3>
                 <p className="mt-3 max-w-[40ch] text-body-lg text-white/85">
-                  Empiezas con un taller vacío y un ayudante te va diciendo qué tocar hasta cobrar tu primer trabajo.
+                  Desde el registro del taller hasta que el cliente paga y califica, con una guía que te dice qué sigue.
                 </p>
                 <span className="mt-8 inline-flex items-center gap-2 font-bold">
-                  Empezar el juego
+                  Empezar el recorrido
                   <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1" aria-hidden />
                 </span>
               </Link>
               <Link
                 href="/demo/activo"
-                className="group rounded-2xl bg-acento-50 p-8 text-ink transition-transform duration-200 hover:-translate-y-0.5 active:scale-[.99]"
+                className="group min-w-0 rounded-2xl bg-acento-50 p-5 sm:p-8 text-ink transition-transform duration-200 hover:-translate-y-0.5 active:scale-[.99]"
               >
                 <LayoutDashboard className="h-10 w-10 text-acento" strokeWidth={1.5} aria-hidden />
-                <h3 className="mt-8 font-display text-[30px] font-extrabold leading-tight">Un taller funcionando</h3>
+                <h3 className="mt-8 font-display text-[25px] font-extrabold leading-tight sm:text-[30px]">Un taller funcionando</h3>
                 <p className="mt-3 max-w-[40ch] text-body-lg text-ink-soft">
                   Así se ve cuando ya tienes clientes: trabajos a medias, fotos por revisar y pagos recientes. Son datos inventados.
                 </p>

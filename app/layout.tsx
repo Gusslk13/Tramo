@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Archivo, Pixelify_Sans } from 'next/font/google';
+import { Archivo } from 'next/font/google';
 import './globals.css';
 import { AppShell } from '@/components/AppShell';
 
@@ -8,12 +8,6 @@ const archivo = Archivo({
   subsets: ['latin'],
   axes: ['wdth'],
   variable: '--font-display',
-  display: 'swap',
-});
-// Solo para el tutorial del demo.
-const juego = Pixelify_Sans({
-  subsets: ['latin'],
-  variable: '--font-juego',
   display: 'swap',
 });
 
@@ -36,7 +30,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es-MX" className={`scroll-smooth ${archivo.variable} ${juego.variable}`}>
+    <html lang="es-MX" className={`scroll-smooth ${archivo.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
