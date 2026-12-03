@@ -1,18 +1,19 @@
 import { cn } from './cn';
 
-/** Arco de Barragán: la firma visual de Tramo. */
+/** Marca de Tramo: tres tramos de un mismo trabajo; el último, cobrado. */
 export function ArcoMark({ className = 'h-7 w-7' }: { className?: string }) {
   return (
     <svg viewBox="0 0 28 28" className={className} aria-hidden>
-      <path d="M3 26V13a11 11 0 0 1 22 0v13" fill="none" className="stroke-acento" strokeWidth="3.2" />
-      <path d="M9 26V14a5 5 0 0 1 10 0v12" fill="#1F3FA0" />
+      <rect x="2" y="17" width="7" height="9" rx="1.5" className="fill-cobalt" />
+      <rect x="10.5" y="10" width="7" height="16" rx="1.5" className="fill-cobalt" />
+      <rect x="19" y="2" width="7" height="24" rx="1.5" className="fill-acento" />
     </svg>
   );
 }
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn('inline-flex items-center gap-2 font-display text-[22px] font-extrabold tracking-tight text-cobalt', className)}>
+    <span className={cn('inline-flex items-center gap-2 font-display text-[22px] font-extrabold tracking-tight text-ink', className)}>
       <ArcoMark />
       Tramo
     </span>
@@ -67,9 +68,9 @@ export function PiezaTrabajo({
   className?: string;
 }) {
   const paleta = {
-    cobalto: { fondo: 'bg-cobalt', trazo: '#EFE5DE' },
+    cobalto: { fondo: 'bg-cobalt', trazo: '#FFFFFF' },
     acento: { fondo: 'bg-acento', trazo: '#FFFFFF' },
-    cantera: { fondo: 'bg-cantera', trazo: '#1F3FA0' },
+    cantera: { fondo: 'bg-cantera', trazo: '#1D3BC1' },
     claro: { fondo: 'bg-cobalt-50', trazo: '#17307C' },
   }[tono];
   return (

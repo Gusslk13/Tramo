@@ -1,21 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import { Bricolage_Grotesque, Hanken_Grotesk } from 'next/font/google';
+import { Archivo, Pixelify_Sans } from 'next/font/google';
 import './globals.css';
 import { AppShell } from '@/components/AppShell';
 
-const display = Bricolage_Grotesque({
+// Una sola familia: ancha y pesada en títulos (aire de rótulo), normal en el texto.
+const archivo = Archivo({
   subsets: ['latin'],
+  axes: ['wdth'],
   variable: '--font-display',
   display: 'swap',
 });
-const body = Hanken_Grotesk({
+// Solo para el tutorial del demo.
+const juego = Pixelify_Sans({
   subsets: ['latin'],
-  variable: '--font-body',
+  variable: '--font-juego',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
-  title: 'Tramo — Cobra cada etapa de tu chamba, al instante y sin comisión',
+  title: 'Tramo — Que te paguen conforme avanzas tu trabajo',
   description:
     'Tramo ayuda a especialistas de oficios a cotizar por etapas y cobrar cada avance con CoDi vía Pey, directo a su cuenta.',
 };
@@ -24,7 +27,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#F6F1EA',
+  themeColor: '#FFFFFF',
 };
 
 export default function RootLayout({
@@ -33,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es-MX" className={`scroll-smooth ${display.variable} ${body.variable}`}>
+    <html lang="es-MX" className={`scroll-smooth ${archivo.variable} ${juego.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

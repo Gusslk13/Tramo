@@ -40,7 +40,7 @@ export function estilosBoton({
   className,
 }: Pick<BaseProps, 'variante' | 'tamano' | 'bloque' | 'className'>) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-full border border-transparent font-body',
+    'inline-flex items-center justify-center gap-2 rounded-xl border border-transparent font-body',
     'transition-[background-color,box-shadow,transform,border-color,color] duration-state-change ease-state-change',
     'disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:shadow-none',
     variantes[variante],

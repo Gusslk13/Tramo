@@ -145,7 +145,7 @@ export function ExplorarCliente({ profesionistas }: { profesionistas: Profesioni
         </div>
 
         {/* Resultados */}
-        <div className="mt-8 flex items-center justify-between gap-4">
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
           <p className="text-label-lg text-ink" aria-live="polite">
             {plural(resultados.length, 'especialista', 'especialistas')}
           </p>
@@ -216,7 +216,7 @@ function Mapa({ resultados }: { resultados: Profesionista[] }) {
   ];
   return (
     <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-cantera/50 bg-[linear-gradient(#E6DED3_1px,transparent_1px),linear-gradient(90deg,#E6DED3_1px,transparent_1px)] bg-[length:48px_48px] lg:aspect-auto lg:min-h-[420px]">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-cantera/50 bg-[linear-gradient(#E6E7EC_1px,transparent_1px),linear-gradient(90deg,#E6E7EC_1px,transparent_1px)] bg-[length:48px_48px] lg:aspect-auto lg:min-h-[420px]">
         <DemoTag className="absolute left-3 top-3 z-10" />
         <span className="absolute left-1/2 top-1/2 grid h-5 w-5 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-cobalt ring-4 ring-cobalt/20">
           <span className="sr-only">Tu ubicación</span>

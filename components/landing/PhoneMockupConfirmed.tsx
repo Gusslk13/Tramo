@@ -1,63 +1,17 @@
 import React from 'react';
+import { Telefono } from './Telefono';
 
 export const PhoneMockupConfirmed: React.FC = () => {
   return (
-    <div className="relative mx-auto w-full max-w-[320px] select-none">
-      {/* Bloque arquitectónico estilo Barragán detrás del teléfono */}
-      <div
-        className="hidden sm:block absolute -top-5 -right-5 w-32 h-40 bg-acento rounded-lg -z-10"
-        aria-hidden="true"
-      />
-      <div
-        className="hidden sm:block absolute -bottom-5 -left-5 w-28 h-28 bg-primary rounded-lg -z-10"
-        aria-hidden="true"
-      />
-
-      {/* Halo suave del color principal detrás del celular */}
-      <div
-        className="absolute inset-x-6 inset-y-10 -z-10 rounded-[48px] bg-primary/30 blur-3xl"
-        aria-hidden="true"
-      />
-
-      {/* Botones laterales: volumen a la izquierda, encendido a la derecha */}
-      <span className="absolute -left-[3px] top-24 h-8 w-[3px] rounded-l-sm bg-[#2B2B2B]" aria-hidden="true" />
-      <span className="absolute -left-[3px] top-36 h-14 w-[3px] rounded-l-sm bg-[#2B2B2B]" aria-hidden="true" />
-      <span className="absolute -left-[3px] top-52 h-14 w-[3px] rounded-l-sm bg-[#2B2B2B]" aria-hidden="true" />
-      <span className="absolute -right-[3px] top-40 h-20 w-[3px] rounded-r-sm bg-[#2B2B2B]" aria-hidden="true" />
-
-      {/* Borde metálico fino: degradado gris de #3A3A3A a #6B6B6B alrededor de todo el marco */}
-      <div
-        className="rounded-[46px] p-[2px] shadow-[0_40px_80px_-24px_rgba(10,10,10,0.55),0_16px_32px_-16px_rgba(10,10,10,0.4)]"
-        style={{ background: 'linear-gradient(145deg, #6B6B6B 0%, #3A3A3A 50%, #6B6B6B 100%)' }}
-      >
-        {/* Marco negro sólido con esquinas redondeadas en los 4 lados */}
-        <div className="relative rounded-[44px] bg-[#0A0A0A] p-3">
-          {/* Isla dinámica */}
-          <div
-            className="absolute left-1/2 top-[22px] z-30 h-[22px] w-[84px] -translate-x-1/2 rounded-full bg-[#0A0A0A] ring-1 ring-white/10"
-            aria-hidden="true"
-          />
-
-        {/* Pantalla interna replicando Pago confirmado */}
-        <div className="bg-surface rounded-[34px] overflow-hidden flex flex-col">
-          {/* HeaderBarragan compacto */}
-          <div className="bg-secondary text-on-secondary px-4 pt-11 pb-6 relative overflow-hidden">
-            <div className="absolute right-0 top-0 w-14 h-full bg-primary" aria-hidden="true" />
-            <div className="relative z-10 pr-10">
-              <span className="font-label text-[10px] text-secondary-container tracking-wide block">
-                Comprobante de pago
-              </span>
-              <p className="font-headline text-[20px] leading-tight text-on-secondary mt-0.5">
-                ¡Pago confirmado!
-              </p>
-              <p className="font-body text-[11px] text-secondary-container/90 mt-0.5">
-                Para Herrería Hernández
-              </p>
-            </div>
+    <Telefono className="select-none">
+          <div className="px-4 pb-4 pt-12">
+            <span className="block text-[11px] font-semibold text-ink-faint">Comprobante de pago</span>
+            <p className="font-display text-[22px] font-extrabold leading-tight text-ink">¡Pago confirmado!</p>
+            <p className="text-[11px] text-ink-soft">Para Herrería Hernández</p>
           </div>
 
           {/* Cuerpo */}
-          <div className="px-3.5 -mt-3 pb-4 relative z-20 flex flex-col gap-3">
+          <div className="px-3.5 pb-4 flex flex-col gap-3">
             {/* Tarjeta de éxito */}
             <div className="bg-surface-container border-2 border-success rounded-xl p-3.5 flex flex-col items-center text-center gap-2.5 shadow-sm">
               <div className="w-11 h-11 rounded-full bg-success-container text-success flex items-center justify-center">
@@ -115,9 +69,6 @@ export const PhoneMockupConfirmed: React.FC = () => {
               </p>
             </div>
           </div>
-        </div>
-        </div>
-      </div>
-    </div>
+    </Telefono>
   );
 };

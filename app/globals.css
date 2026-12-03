@@ -8,17 +8,26 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  :root {
+    --font-body: var(--font-display);
+    --ease-fuerte: cubic-bezier(0.23, 1, 0.32, 1);
+  }
+
   body {
-    background-color: #F6F1EA;
-    color: #13172B;
-    font-family: var(--font-body), 'Hanken Grotesk', system-ui, sans-serif;
+    background-color: #FFFFFF;
+    color: #0B0E1A;
+    font-family: var(--font-body), system-ui, sans-serif;
     font-size: 16px;
     line-height: 1.5;
   }
 
   h1, h2, h3, h4 {
-    font-family: var(--font-display), 'Bricolage Grotesque', system-ui, sans-serif;
+    font-family: var(--font-display), system-ui, sans-serif;
     text-wrap: balance;
+  }
+
+  h1, h2, .font-display {
+    font-stretch: 116%;
   }
 
   /* Tacto en teléfono: sin destello gris, sin espera de doble toque */
@@ -48,7 +57,7 @@
     top: -80px;
     z-index: 100;
     border-radius: 999px;
-    background: #1F3FA0;
+    background: #1D3BC1;
     color: #fff;
     padding: 10px 18px;
   }
@@ -58,14 +67,14 @@
   }
 
   :focus-visible {
-    outline: 3px solid #1F3FA0;
+    outline: 3px solid #1D3BC1;
     outline-offset: 2px;
     border-radius: 6px;
   }
 
   ::selection {
-    background: #D3DCF6;
-    color: #13172B;
+    background: #DCE2FB;
+    color: #0B0E1A;
   }
 
   /* Montos y contadores: cifras de ancho fijo para que no salten */
@@ -130,3 +139,22 @@
 .animate-pulse-dot {
   animation: pulseDot 2s ease-in-out infinite;
 }
+
+/* Landing: mosaico del fondo del teléfono, avisos flotantes y punto del dinero */
+.mosaico {
+  background-image:
+    radial-gradient(circle at 0 0, transparent 22px, rgba(255,255,255,.14) 23px, transparent 25px),
+    radial-gradient(circle at 100% 100%, transparent 22px, rgba(255,255,255,.14) 23px, transparent 25px),
+    linear-gradient(45deg, transparent 47%, rgba(79,209,197,.28) 47% 53%, transparent 53%);
+  background-size: 56px 56px;
+}
+@keyframes flota { 50% { transform: translateY(-8px); } }
+.flota { animation: flota 4s ease-in-out infinite; }
+@keyframes viaje { from { left: 0; } to { left: calc(100% - 1rem); } }
+.viaje-punto { animation: viaje 2.8s var(--ease-fuerte) infinite; }
+
+/* Tutorial del demo */
+@keyframes tutoLate { 50% { transform: scale(1.03); } }
+@keyframes tutoFlecha { 50% { transform: translateY(6px); } }
+.tuto-late { animation: tutoLate 1.2s ease-in-out infinite; }
+.tuto-flecha { animation: tutoFlecha 0.8s ease-in-out infinite; }

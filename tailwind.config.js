@@ -6,16 +6,16 @@
  * conservan y apuntan a esta paleta para no romper las pantallas existentes.
  */
 const cobalt = {
-  50: '#E8EDFB',
-  100: '#D3DCF6',
-  300: '#A6B6E8',
-  400: '#5F7BD0',
-  DEFAULT: '#1F3FA0',
-  700: '#17307C',
-  900: '#0F2056',
+  50: '#EEF1FD',
+  100: '#DCE2FB',
+  300: '#A9B6F2',
+  400: '#5C73DE',
+  DEFAULT: '#1D3BC1',
+  700: '#152C96',
+  900: '#0C1A5C',
 };
 /* Turquesa de talavera: el acento. */
-const acento = { 50: '#DCF1F0', 300: '#5CC4BE', DEFAULT: '#0B7A75', 700: '#075652' };
+const acento = { 50: '#E2F5F2', 300: '#4FD1C5', DEFAULT: '#08786F', 700: '#05564F' };
 
 module.exports = {
   // Los estilos hover solo aplican con mouse: en teléfono no se quedan "pegados".
@@ -33,15 +33,15 @@ module.exports = {
         /* ── Marca ── */
         cobalt,
         acento,
-        cantera: { DEFAULT: '#EFE5DE', 700: '#7A6458' },
+        cantera: { DEFAULT: '#F3F4F7', 700: '#565B6E' },
         /* ── Neutros ── */
-        ink: { DEFAULT: '#13172B', soft: '#4B5168', faint: '#6B7188' },
-        line: { DEFAULT: '#E6DED3', strong: '#CFC5B8' },
-        canvas: '#F6F1EA',
+        ink: { DEFAULT: '#0B0E1A', soft: '#454A5C', faint: '#656A7D' },
+        line: { DEFAULT: '#E6E7EC', strong: '#C9CBD6' },
+        canvas: '#FFFFFF',
         paper: '#FFFFFF',
         /* ── Estados: texto sobre fondo, ambos con contraste AA ── */
         estado: {
-          pendiente: { DEFAULT: '#4B5168', bg: '#EFE8DE', dot: '#9AA0B5' },
+          pendiente: { DEFAULT: '#454A5C', bg: '#F1F2F5', dot: '#9AA0B5' },
           revision: { DEFAULT: '#A63F12', bg: '#FDE9DF', dot: '#E0794B' },
           pagado: { DEFAULT: '#0D6040', bg: '#DDF3E8', dot: '#16A36B' },
           cancelado: { DEFAULT: '#8A2A2A', bg: '#F6E3E3', dot: '#C25757' },
@@ -52,18 +52,18 @@ module.exports = {
         'on-primary': '#FFFFFF',
         'primary-container': cobalt[50],
         'on-primary-container': cobalt[700],
-        secondary: '#13172B',
+        secondary: '#0B0E1A',
         'on-secondary': '#FFFFFF',
         'secondary-container': cobalt[50],
         'on-secondary-container': '#13172B',
-        surface: '#F6F1EA',
-        'surface-container-low': '#EFE8DE',
+        surface: '#FFFFFF',
+        'surface-container-low': '#F6F7F9',
         'surface-container': '#FFFFFF',
-        'surface-container-high': '#E6DED3',
-        'on-surface': '#13172B',
-        'on-surface-variant': '#4B5168',
-        outline: '#BDB3A5',
-        'outline-variant': '#E6DED3',
+        'surface-container-high': '#ECEDF1',
+        'on-surface': '#0B0E1A',
+        'on-surface-variant': '#454A5C',
+        outline: '#B4B7C4',
+        'outline-variant': '#E6E7EC',
         warning: '#A63F12',
         'on-warning': '#FFFFFF',
         'warning-container': '#FDE9DF',
@@ -78,13 +78,13 @@ module.exports = {
         'on-error-container': '#8A2A2A',
       },
       borderRadius: {
-        sm: '6px',
-        DEFAULT: '10px',
-        md: '12px',
-        lg: '16px',
-        xl: '20px',
-        '2xl': '24px',
-        arco: '9999px 9999px 14px 14px',
+        sm: '4px',
+        DEFAULT: '8px',
+        md: '8px',
+        lg: '12px',
+        xl: '14px',
+        '2xl': '18px',
+        arco: '9999px 9999px 8px 8px',
         full: '9999px',
       },
       spacing: {
@@ -106,12 +106,13 @@ module.exports = {
         cobalto: '0 6px 16px -6px rgba(31,63,160,.55)',
       },
       fontFamily: {
-        display: ['var(--font-display)', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
-        headline: ['var(--font-display)', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
-        title: ['var(--font-display)', '"Bricolage Grotesque"', 'system-ui', 'sans-serif'],
-        body: ['var(--font-body)', '"Hanken Grotesk"', 'system-ui', 'sans-serif'],
-        label: ['var(--font-body)', '"Hanken Grotesk"', 'system-ui', 'sans-serif'],
-        sans: ['var(--font-body)', '"Hanken Grotesk"', 'system-ui', 'sans-serif'],
+        display: ['var(--font-display)', '"Archivo"', 'system-ui', 'sans-serif'],
+        headline: ['var(--font-display)', '"Archivo"', 'system-ui', 'sans-serif'],
+        title: ['var(--font-display)', '"Archivo"', 'system-ui', 'sans-serif'],
+        body: ['var(--font-body)', '"Archivo"', 'system-ui', 'sans-serif'],
+        label: ['var(--font-body)', '"Archivo"', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-body)', '"Archivo"', 'system-ui', 'sans-serif'],
+        juego: ['var(--font-juego)', 'ui-monospace', 'monospace'],
         mono: ['ui-monospace', '"SFMono-Regular"', 'Menlo', 'Consolas', 'monospace'],
       },
       fontSize: {
@@ -152,6 +153,7 @@ module.exports = {
         },
         hoja_sube: { from: { transform: 'translateY(24px)', opacity: '0' }, to: { transform: 'none', opacity: '1' } },
         aparece: { from: { opacity: '0' }, to: { opacity: '1' } },
+        entra: { from: { opacity: '0', transform: 'translateY(14px)' }, to: { opacity: '1', transform: 'none' } },
         pop: {
           '0%': { transform: 'scale(.6)', opacity: '0' },
           '60%': { transform: 'scale(1.08)', opacity: '1' },
@@ -168,6 +170,7 @@ module.exports = {
         'ping-suave': 'ping_suave 2.4s cubic-bezier(.2,0,0,1) infinite',
         'hoja-sube': 'hoja_sube 240ms cubic-bezier(.2,0,0,1) both',
         aparece: 'aparece 200ms cubic-bezier(.2,0,0,1) both',
+        entra: 'entra 600ms cubic-bezier(.23,1,.32,1) both',
         pop: 'pop 420ms cubic-bezier(.2,0,0,1) both',
         trazo: 'trazo 380ms 200ms cubic-bezier(.2,0,0,1) forwards',
         anillo: 'anillo 900ms 150ms cubic-bezier(.2,0,0,1) both',

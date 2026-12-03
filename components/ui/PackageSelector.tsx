@@ -46,7 +46,7 @@ export function PackageSelector({
                   'transition-[border-color,box-shadow,background-color] duration-state-change ease-state-change',
                   'peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-cobalt',
                   activo
-                    ? 'border-cobalt bg-cobalt-50 shadow-[0_0_0_1px_#1F3FA0]'
+                    ? 'border-cobalt bg-cobalt-50 shadow-[0_0_0_1px_#1D3BC1]'
                     : 'border-line hover:border-cobalt-300',
                 )}
               >
@@ -90,7 +90,7 @@ export function PackageSelector({
                   className="block"
                   style={{
                     flex: e.porcentaje,
-                    background: ['#1F3FA0', '#5F7BD0', '#A6B6E8', '#D3DCF6'][i % 4],
+                    background: ['#1D3BC1', '#5C73DE', '#A9B6F2', '#DCE2FB'][i % 4],
                   }}
                 />
               ))}

@@ -85,7 +85,7 @@ export default async function InicioEspecialistaPage() {
         action={
           <Link
             href="/"
-            className="inline-flex min-h-[44px] items-center text-label-sm font-label text-secondary-container/80 hover:text-white underline transition-colors"
+            className="inline-flex min-h-[44px] items-center text-label-sm font-label text-ink-soft hover:text-cobalt underline transition-colors"
           >
             Portada
           </Link>

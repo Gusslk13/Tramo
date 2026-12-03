@@ -9,6 +9,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const anchoCompleto = ['/explorar', '/hoy', '/profesionistas', '/servicios', '/chat', '/comparar', '/pedidos', '/especialista/registro', '/especialista/panel', '/especialista/servicios', '/especialista/horas', '/especialista/qr', '/especialista/historial', '/especialista/oferta', '/especialista/avance', '/privacidad', '/terminos', '/ingresar'];
   const isLanding =
     pathname === '/' ||
+    pathname?.startsWith('/demo') ||
     pathname?.startsWith('/design-system') ||
     anchoCompleto.some((r) => pathname?.startsWith(r));
 
@@ -21,8 +22,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   }
 
   return (
-    <div className="bg-[#EFEFEA] min-h-dvh w-full text-on-surface antialiased flex justify-center items-start">
-      <div className="w-full max-w-[410px] min-h-dvh bg-surface shadow-2xl relative flex flex-col">
+    <div className="bg-white min-h-dvh w-full text-on-surface antialiased flex justify-center items-start">
+      <div className="w-full max-w-[410px] min-h-dvh bg-surface sm:border-x sm:border-line relative flex flex-col">
         {children}
       </div>
     </div>
