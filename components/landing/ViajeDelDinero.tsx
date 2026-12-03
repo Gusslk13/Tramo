@@ -1,9 +1,9 @@
 import { Bell, Landmark, Smartphone } from 'lucide-react';
 
 const paradas = [
-  { Icono: Smartphone, titulo: 'Tu cliente paga', texto: 'Escanea un código o acepta el cobro en la app de su banco.' },
-  { Icono: Landmark, titulo: 'El banco mueve el dinero', texto: 'Va de su cuenta a la tuya con CoDi, del Banco de México.' },
-  { Icono: Bell, titulo: 'Te llega el aviso', texto: 'El pago se marca como hecho solo cuando el banco lo confirma.' },
+  { Icono: Smartphone, titulo: 'El cliente paga', texto: 'Escanea un código o acepta el cobro en la app de su banco.' },
+  { Icono: Landmark, titulo: 'El banco mueve el dinero', texto: 'Va de la cuenta del cliente a la del especialista con CoDi, del Banco de México.' },
+  { Icono: Bell, titulo: 'Pey avisa a Tramo', texto: 'El pago se marca como hecho solo cuando el banco lo confirma.' },
 ];
 
 /** El camino del dinero, con un punto que viaja entre las tres paradas. */

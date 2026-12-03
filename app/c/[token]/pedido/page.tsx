@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
 import { HeaderBarragan } from '@/components/HeaderBarragan';
 import { StatusBadge } from '@/components/StatusBadge';
 import { StageProgressBar } from '@/components/StageProgressBar';
@@ -16,11 +16,13 @@ export default async function PaginaPedidoClientePage({
 }) {
   const { token } = params;
 
-  const { data: proyecto } = await supabase
+  const supabase = getServiceSupabase();
+  const { data } = await supabase
     .from('proyectos')
-    .select('*, especialista:especialistas(*), etapas(*), avances(*), linea_tiempo(*)')
+    .select('id, token_publico, titulo, descripcion, cliente_nombre, monto_total, estado, fecha_aceptacion, especialista:especialistas(nombre_negocio), etapas(*), avances(*), linea_tiempo(*)' as string)
     .eq('token_publico', token)
     .single();
+  const proyecto = data as any;
 
   if (!proyecto) notFound();
 

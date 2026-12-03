@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
 import { crearCobroPushNotification, generarNumRef, formatearConcepto } from '@/lib/pey';
+import { exigirPinSiEsReal } from '@/lib/cobroSeguro';
+import { limitar } from '@/lib/limite';
 
 export async function POST(req: NextRequest) {
+  const rechazo = limitar(req, 'cobro', 5) ?? exigirPinSiEsReal(req);
+  if (rechazo) return rechazo;
   try {
+    const supabase = getServiceSupabase();
     const body = await req.json();
     const { etapaId, proyectoId, phoneNumber } = body;
 
@@ -24,7 +29,7 @@ export async function POST(req: NextRequest) {
       .eq('id', etapaId)
       .single();
 
-    if (etapaErr || !etapa) {
+    if (etapaErr || !etapa || etapa.proyecto_id !== proyectoId) {
       return NextResponse.json({ error: 'Etapa no encontrada' }, { status: 404 });
     }
 

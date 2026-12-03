@@ -5,21 +5,25 @@ import { Plus } from 'lucide-react';
 
 const FAQ_ITEMS = [
   {
+    question: '¿Cómo encuentro a un especialista?',
+    answer: 'En “Busco un especialista” filtras por oficio y zona, ves sus trabajos y precios aproximados, y le pides cotización.',
+  },
+  {
     question: '¿Tramo guarda mi dinero?',
     answer: 'No. El pago va directo de la cuenta del cliente a la del especialista por CoDi.',
   },
-  { question: '¿Cuánto cuesta cobrar?', answer: 'CoDi no cobra comisión por el pago.' },
+  { question: '¿Cuánto cuesta pagar o cobrar?', answer: 'CoDi no cobra comisión por el pago.' },
   {
     question: '¿El cliente necesita descargar algo?',
-    answer: 'No, solo abre el link desde su celular y paga desde la app de su banco.',
+    answer: 'No. Abre Tramo o el enlace del especialista en su celular y paga desde la app de su banco.',
   },
   {
-    question: '¿Qué pasa si el cliente no está de acuerdo con un avance?',
-    answer: 'Puede pedir cambios con un comentario y una foto; el especialista corrige y vuelve a enviar.',
+    question: '¿Qué pasa si no estoy de acuerdo con un avance?',
+    answer: 'Puedes pedir cambios antes de pagarlo; el especialista corrige y vuelve a mandar fotos.',
   },
   {
-    question: '¿Tramo garantiza que me paguen?',
-    answer: 'No. Tramo deja registro de lo acordado y facilita el cobro, pero no obliga a ninguna de las partes a pagar.',
+    question: '¿Tramo garantiza el trabajo o el pago?',
+    answer: 'No. Tramo deja registro de lo acordado y facilita el cobro, pero no obliga a ninguna de las partes.',
   },
 ];
 

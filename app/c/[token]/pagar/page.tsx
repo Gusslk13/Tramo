@@ -25,6 +25,10 @@ function PagarCodiContent({
   const [segundosRestantes, setSegundosRestantes] = useState(360);
   const [expirado, setExpirado] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  // Mientras no haya cuentas, el servidor pide un PIN para mandar cobros reales.
+  const [pin, setPin] = useState('');
+  const [pidePin, setPidePin] = useState(false);
+  const [simulacion, setSimulacion] = useState(false);
 
   // 1. Cargar datos del proyecto y la etapa
   useEffect(() => {
@@ -32,6 +36,7 @@ function PagarCodiContent({
       .then((res) => res.json())
       .then((data) => {
         if (data.proyecto) {
+          setSimulacion(Boolean(data.simulacion));
           setProyecto(data.proyecto);
           const e = data.proyecto.etapas?.find((x: any) => x.id === etapaId) || data.proyecto.etapas?.[0];
           setEtapa(e);
@@ -92,7 +97,7 @@ function PagarCodiContent({
     try {
       const res = await fetch('/api/pagos/codi-pn', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-demo-pin': pin },
         body: JSON.stringify({
           etapaId: etapa.id,
           proyectoId: proyecto.id,
@@ -101,6 +106,7 @@ function PagarCodiContent({
       });
 
       const json = await res.json();
+      if (json.pin) setPidePin(true);
       if (!res.ok) throw new Error(json.error || 'Error al enviar CoDi');
 
       setPnEnviado(true);
@@ -120,7 +126,7 @@ function PagarCodiContent({
     try {
       const res = await fetch('/api/pagos/codi-qr', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-demo-pin': pin },
         body: JSON.stringify({
           etapaId: etapa.id,
           proyectoId: proyecto.id,
@@ -128,6 +134,7 @@ function PagarCodiContent({
       });
 
       const json = await res.json();
+      if (json.pin) setPidePin(true);
       if (!res.ok) throw new Error(json.error || 'Error al generar QR');
 
       setQrData(json.data);
@@ -153,7 +160,7 @@ function PagarCodiContent({
   const handleSimularWebhookDemo = async () => {
     setLoading(true);
     try {
-      await fetch('/api/pagos/simular-webhook', {
+      const res = await fetch('/api/pagos/simular-webhook', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -163,6 +170,7 @@ function PagarCodiContent({
           amount: etapa.monto,
         }),
       });
+      if (!res.ok) throw new Error('la simulación no está disponible');
       // El polling o la redirección automática se activarán
       router.push(`/c/${token}/pagar/confirmado?etapaId=${etapa.id}`);
     } catch (err: any) {
@@ -202,6 +210,27 @@ function PagarCodiContent({
             <span className="text-[12px] font-mono text-on-surface-variant block">MXN</span>
           </div>
         </section>
+
+        {pidePin && (
+          <section className="bg-surface-container border border-outline-variant rounded-lg p-gutter-md flex flex-col gap-gutter-xs">
+            <label className="font-label text-label-md text-on-surface" htmlFor="pin-cobro">
+              PIN para cobros reales
+            </label>
+            <input
+              id="pin-cobro"
+              type="password"
+              autoComplete="off"
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+              className="w-full px-gutter-md py-gutter-sm rounded-md border border-outline bg-surface text-[16px]"
+            />
+            {metodo === 'QR' && (
+              <button type="button" onClick={handleGenerarQr} disabled={!pin || loading} className="min-h-[48px] rounded-full bg-primary text-on-primary font-label text-label-lg disabled:opacity-40">
+                Generar QR
+              </button>
+            )}
+          </section>
+        )}
 
         {/* Pestañas: Push Notification vs Código QR */}
         <section className="flex flex-col gap-gutter-md">
@@ -386,7 +415,8 @@ function PagarCodiContent({
         )}
 
         {/* Modo Demo de Respaldo para el Hackatón */}
-        <section className="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-sm flex flex-col gap-gutter-xs text-center">
+        {simulacion && (
+          <section className="bg-surface-container-low border border-outline-variant rounded-lg p-gutter-sm flex flex-col gap-gutter-xs text-center">
           <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-on-surface-variant uppercase tracking-wider">
             <span className="w-2 h-2 rounded-full bg-success"></span>
             <span>Entorno Hackatón México 2026</span>
@@ -403,7 +433,9 @@ function PagarCodiContent({
           <span className="text-[10px] text-on-surface-variant">
             Emite el webhook oficial y marca la etapa como pagada al instante.
           </span>
-        </section>
+          
+          </section>
+        )}
 
         <p className="text-center font-label text-label-sm text-on-surface-variant">
           Directo a la cuenta de {proyecto?.especialista?.nombre_negocio || 'Herrería Hernández'} · Sin comisión

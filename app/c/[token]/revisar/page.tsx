@@ -98,7 +98,7 @@ function RevisarAvanceContent({
         body: JSON.stringify({
           avanceId: avance.id,
           etapaId: etapa.id,
-          proyectoId: proyecto.id,
+          token,
           accion: 'aprobar',
         }),
       });
@@ -132,7 +132,7 @@ function RevisarAvanceContent({
         body: JSON.stringify({
           avanceId: avance.id,
           etapaId: etapa.id,
-          proyectoId: proyecto.id,
+          token,
           accion: 'pedir_cambios',
           motivoCambios,
         }),

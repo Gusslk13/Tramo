@@ -87,7 +87,7 @@ export function PantallaMomento({ paso }: { paso: number }) {
       <div>
         <span className="block text-[11px] font-semibold text-ink-faint">{h.rotulo}</span>
         <p className="font-display text-[20px] font-extrabold leading-tight text-ink">{h.titulo}</p>
-        <p className="text-[11px] text-ink-soft">Herrería Hernández</p>
+        <p className="text-[11px] text-ink-soft">Herrería Quiroz</p>
       </div>
 
       <div className={`rounded-xl p-3.5 ${m.cobrado ? 'bg-acento text-white' : 'bg-cobalt text-white'}`}>

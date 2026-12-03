@@ -7,7 +7,7 @@ export const PhoneMockupConfirmed: React.FC = () => {
           <div className="px-4 pb-4 pt-12">
             <span className="block text-[11px] font-semibold text-ink-faint">Comprobante de pago</span>
             <p className="font-display text-[22px] font-extrabold leading-tight text-ink">¡Pago confirmado!</p>
-            <p className="text-[11px] text-ink-soft">Para Herrería Hernández</p>
+            <p className="text-[11px] text-ink-soft">Para Herrería Quiroz</p>
           </div>
 
           {/* Cuerpo */}
@@ -37,7 +37,7 @@ export const PhoneMockupConfirmed: React.FC = () => {
                 </div>
                 <div className="flex justify-between text-on-surface-variant">
                   <span>Beneficiario:</span>
-                  <span className="font-bold text-on-surface">Herrería Hernández</span>
+                  <span className="font-bold text-on-surface">Herrería Quiroz</span>
                 </div>
                 <div className="flex justify-between text-on-surface-variant">
                   <span>Medio de cobro:</span>
@@ -65,7 +65,7 @@ export const PhoneMockupConfirmed: React.FC = () => {
                 <span>Ver línea de tiempo del pedido</span>
               </div>
               <p className="text-center font-label text-[9px] text-on-surface-variant">
-                Directo a la cuenta de Herrería Hernández · Sin comisión
+                Directo a la cuenta de Herrería Quiroz · Sin comisión
               </p>
             </div>
           </div>

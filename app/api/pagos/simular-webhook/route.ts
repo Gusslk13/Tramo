@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { enSimulacion } from '@/lib/cobroSeguro';
 
 export async function POST(req: NextRequest) {
+  // En producción la simulación no existe.
+  if (!enSimulacion()) return new NextResponse(null, { status: 404 });
+
   try {
     const { etapaId, proyectoId, tipo = 'PN', amount = 100 } = await req.json();
 

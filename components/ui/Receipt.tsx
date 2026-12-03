@@ -38,7 +38,7 @@ export function Receipt({ recibo: r, acciones }: { recibo: ReciboPago; acciones?
         {filas.map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 py-3">
             <dt className="text-ink-soft">{k}</dt>
-            <dd className="num text-right font-semibold text-ink">{v}</dd>
+            <dd className="num min-w-0 text-right font-semibold text-ink [overflow-wrap:anywhere]">{v}</dd>
           </div>
         ))}
       </dl>

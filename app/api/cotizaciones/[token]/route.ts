@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
+import { enSimulacion } from '@/lib/cobroSeguro';
 
 /**
  * Respuesta PÚBLICA: la ve cualquiera que tenga el enlace.
@@ -25,6 +26,7 @@ export async function GET(
   { params }: { params: { token: string } }
 ) {
   try {
+    const supabase = getServiceSupabase();
     const { token } = params;
 
     const { data, error } = await supabase
@@ -51,7 +53,7 @@ export async function GET(
       proyecto.linea_tiempo.sort((a: any, b: any) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
     }
 
-    return NextResponse.json({ proyecto });
+    return NextResponse.json({ proyecto, simulacion: enSimulacion() });
   } catch (error: any) {
     console.error('Error al consultar proyecto por token:', error);
     return NextResponse.json({ error: error.message }, { status: 500 });

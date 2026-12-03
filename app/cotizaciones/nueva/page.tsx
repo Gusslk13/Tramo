@@ -95,7 +95,7 @@ export default function NuevaCotizacionPage() {
       <HeaderBarragan
         tag="Paso 1 de 2"
         title="Crear cotización por etapas"
-        backHref="/app"
+        backHref="/especialista/panel"
         subtitle="Divide el trabajo en partes claras para que tu cliente pague por cada entrega vía CoDi."
       />
 

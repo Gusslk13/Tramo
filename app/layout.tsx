@@ -12,9 +12,9 @@ const archivo = Archivo({
 });
 
 export const metadata: Metadata = {
-  title: 'Tramo — Que te paguen conforme avanzas tu trabajo',
+  title: 'Tramo — Contrata especialistas y paga conforme avanza el trabajo',
   description:
-    'Tramo ayuda a especialistas de oficios a cotizar por etapas y cobrar cada avance con CoDi vía Pey, directo a su cuenta.',
+    'Encuentra especialistas de oficios y págales por etapas con CoDi vía Pey. Los especialistas cobran cada avance sin comisión.',
 };
 
 export const viewport: Viewport = {

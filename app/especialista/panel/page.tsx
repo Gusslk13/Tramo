@@ -4,8 +4,19 @@ import { EspecialistaHeader } from '@/components/especialista/EspecialistaHeader
 import { Button, Card, CodiBadge, DemoTag, StatusBadge } from '@/components/ui';
 import { especialistaEjemplo as e, solicitudesNuevas, trabajosActivos } from '@/mocks/especialista';
 import { mxn, plural } from '@/lib/format';
+import { getServiceSupabase } from '@/lib/supabase';
 
-export default function PanelEspecialistaPage() {
+export const revalidate = 0;
+
+export default async function PanelEspecialistaPage() {
+  const supabase = getServiceSupabase();
+  // Proyectos guardados en la base: desde aquí se suben avances y se cobran.
+  const { data } = await supabase
+    .from('proyectos')
+    .select('id, titulo, cliente_nombre, monto_total')
+    .order('created_at', { ascending: false });
+  const guardados = data ?? [];
+
   return (
     <div className="min-h-dvh bg-canvas">
       <EspecialistaHeader actual="/especialista/panel" />
@@ -68,13 +79,6 @@ export default function PanelEspecialistaPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-body-sm text-ink-soft">
-              Para subir avances de un pedido real entra a{' '}
-              <Link href="/app" className="text-cobalt underline underline-offset-2">
-                tus chambas
-              </Link>
-              .
-            </p>
           </section>
 
           {/* Solicitudes nuevas */}
@@ -107,6 +111,28 @@ export default function PanelEspecialistaPage() {
             </Button>
           </aside>
         </div>
+
+        {guardados.length > 0 && (
+          <section aria-labelledby="guardados" className="mt-12">
+            <h2 id="guardados" className="font-display text-headline-md text-ink">
+              Cobros guardados
+            </h2>
+            <p className="text-body-md text-ink-soft">Entra a uno para ver sus etapas y subir avances.</p>
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {guardados.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/especialista/pedido/${p.id}`} className="block h-full rounded-2xl">
+                    <Card interactiva className="h-full p-5">
+                      <h3 className="font-display text-title-lg text-ink">{p.titulo}</h3>
+                      <p className="text-body-md text-ink-soft">{p.cliente_nombre}</p>
+                      <p className="num mt-2 text-label-lg text-ink">{mxn(Number(p.monto_total))}</p>
+                    </Card>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Herramientas */}
         <section aria-labelledby="herramientas" className="mt-12">

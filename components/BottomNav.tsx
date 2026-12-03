@@ -15,14 +15,14 @@ export const BottomNav: React.FC = () => {
       <ul className="grid grid-cols-3 h-16">
         <li>
           <Link 
-            href="/app" 
+            href="/especialista/panel" 
             className={`h-full flex flex-col items-center justify-center gap-gutter-xs transition-colors ${
-              pathname === '/app' ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
+              pathname === '/especialista/panel' ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
             }`}
           >
             <span 
               className="material-symbols-outlined text-[22px]" 
-              style={{ fontVariationSettings: pathname === '/app' ? "'FILL' 1" : "'FILL' 0" }}
+              style={{ fontVariationSettings: pathname === '/especialista/panel' ? "'FILL' 1" : "'FILL' 0" }}
             >
               home
             </span>
@@ -31,7 +31,7 @@ export const BottomNav: React.FC = () => {
         </li>
         <li>
           <Link 
-            href="/app" 
+            href="/especialista/panel" 
             className={`h-full flex flex-col items-center justify-center gap-gutter-xs transition-colors ${
               pathname.includes('/pedido') ? 'text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface'
             }`}

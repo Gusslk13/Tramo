@@ -1,12 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { randomBytes } from 'crypto';
+import { getServiceSupabase } from '@/lib/supabase';
+import { rechazarSinSesion } from '@/lib/accesoPedido';
+import { limitar } from '@/lib/limite';
+
+// La lista cambia con cada alta: que no se congele al compilar.
+export const dynamic = 'force-dynamic';
 
 function generarToken(): string {
-  return Math.random().toString(36).substring(2, 10);
+  // El token es la llave del pedido: aleatorio de verdad.
+  return randomBytes(12).toString('base64url');
 }
 
 export async function POST(req: NextRequest) {
+  const rechazo = limitar(req, 'mensajes', 10) ?? (await rechazarSinSesion(req));
+  if (rechazo) return rechazo;
+
   try {
+    const supabase = getServiceSupabase();
     const body = await req.json();
     const { 
       titulo, 
@@ -88,8 +99,12 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const rechazo = await rechazarSinSesion(req);
+  if (rechazo) return rechazo;
+
   try {
+    const supabase = getServiceSupabase();
     const { data: proyectos, error } = await supabase
       .from('proyectos')
       .select(

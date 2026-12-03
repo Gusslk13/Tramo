@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
 import { HeaderBarragan } from '@/components/HeaderBarragan';
 import { BottomNav } from '@/components/BottomNav';
 import { StatusBadge } from '@/components/StatusBadge';
@@ -17,6 +17,7 @@ export default async function PedidoEspecialistaPage({
 }) {
   const { id } = params;
 
+  const supabase = getServiceSupabase();
   const { data: proyecto } = await supabase
     .from('proyectos')
     .select('*, etapas(*), avances(*), linea_tiempo(*)')
@@ -40,7 +41,7 @@ export default async function PedidoEspecialistaPage({
       <HeaderBarragan
         tag="Taller · Vista especialista"
         title={proyecto.titulo}
-        backHref="/app"
+        backHref="/especialista/panel"
         demo={esProyectoDemo(proyecto.id)}
         subtitle={`Cliente: ${proyecto.cliente_nombre} · ${proyecto.cliente_telefono}`}
       />

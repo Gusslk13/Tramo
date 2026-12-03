@@ -1,12 +1,38 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
+import { etapaDelPedido } from '@/lib/accesoPedido';
+import { limitar } from '@/lib/limite';
 
 export async function POST(req: NextRequest) {
-  try {
-    const { avanceId, etapaId, proyectoId, accion, motivoCambios } = await req.json();
+  const exceso = limitar(req, 'mensajes', 10);
+  if (exceso) return exceso;
 
-    if (!avanceId || !etapaId || !proyectoId || !accion) {
-      return NextResponse.json({ error: 'Faltan parámetros requeridos' }, { status: 400 });
+  try {
+    // Lo decide el cliente: la llave es el token de su pedido.
+    const { token, avanceId, etapaId, accion, motivoCambios } = await req.json();
+
+    if (accion !== 'aprobar' && accion !== 'pedir_cambios') {
+      return NextResponse.json({ error: 'Acción inválida' }, { status: 400 });
+    }
+    const pedido = await etapaDelPedido(token, etapaId);
+    if (!pedido) return NextResponse.json({ error: 'Esa etapa no es de este pedido.' }, { status: 403 });
+    const proyectoId = pedido.proyectoId;
+    const supabase = getServiceSupabase();
+
+    const { data: avance } = await supabase
+      .from('avances')
+      .select('id, estado')
+      .eq('id', String(avanceId))
+      .eq('etapa_id', etapaId)
+      .eq('proyecto_id', proyectoId)
+      .maybeSingle();
+    if (!avance) return NextResponse.json({ error: 'Ese avance no es de este pedido.' }, { status: 403 });
+    // Repetir una aprobación no cambia nada (el cliente puede volver para pagar).
+    if (accion === 'aprobar' && avance.estado === 'aprobado') {
+      return NextResponse.json({ success: true, estado: 'aprobado' });
+    }
+    if (avance.estado !== 'en_revision' || pedido.etapa.estado === 'pagada') {
+      return NextResponse.json({ error: 'Este avance ya fue revisado.' }, { status: 409 });
     }
 
     const nowIso = new Date().toISOString();

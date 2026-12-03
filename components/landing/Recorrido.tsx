@@ -56,8 +56,9 @@ export function Recorrido() {
 
   return (
     <div className="mx-auto max-w-pagina px-5 sm:px-8">
-      <h2 className="max-w-[20ch] pt-16 font-display text-[38px] font-extrabold leading-[1.04] tracking-tight text-ink sm:text-[58px]">
-        Así se cobra un portón de $12,000 en <span className="text-acento">tres pagos</span>
+      <p className="pt-16 text-label-lg text-cobalt">Para especialistas</p>
+      <h2 className="mt-2 max-w-[22ch] font-display text-[32px] font-extrabold leading-[1.04] tracking-tight text-ink sm:text-[52px]">
+        Así cobras un portón de $12,000 en <span className="text-acento">tres pagos</span>
       </h2>
       <p className="mt-4 max-w-[52ch] text-[19px] text-ink-soft">
         Baja despacio: a la derecha ves lo que aparece en el celular en cada momento.

@@ -80,7 +80,7 @@ function SubirAvanceContent({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           etapaId: etapa.id,
-          proyectoId: id,
+          token: proyecto.token_publico,
           notas,
           fotos,
         }),

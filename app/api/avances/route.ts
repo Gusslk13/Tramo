@@ -1,14 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getServiceSupabase } from '@/lib/supabase';
+import { etapaDelPedido, rechazarSinSesion } from '@/lib/accesoPedido';
+import { limitar } from '@/lib/limite';
 
 export async function POST(req: NextRequest) {
+  // Lo sube el especialista (sesión o PIN) sobre el pedido de un token concreto.
+  const rechazo = limitar(req, 'mensajes', 10) ?? (await rechazarSinSesion(req));
+  if (rechazo) return rechazo;
+
   try {
     const body = await req.json();
-    const { etapaId, proyectoId, notas, fotos = [] } = body;
+    const { token, etapaId, notas, fotos = [] } = body;
 
-    if (!etapaId || !proyectoId || !notas) {
-      return NextResponse.json({ error: 'Faltan campos obligatorios' }, { status: 400 });
+    const fotosValidas =
+      Array.isArray(fotos) && fotos.length <= 8 && fotos.every((f) => typeof f === 'string' && /^https:\/\//.test(f));
+    if (typeof notas !== 'string' || !notas.trim() || notas.length > 1000 || !fotosValidas) {
+      return NextResponse.json({ error: 'Revisa las notas y las fotos del avance.' }, { status: 400 });
     }
+
+    const pedido = await etapaDelPedido(token, etapaId);
+    if (!pedido) return NextResponse.json({ error: 'Esa etapa no es de este pedido.' }, { status: 403 });
+    if (pedido.etapa.estado === 'pagada' || pedido.etapa.estado === 'en_revision') {
+      return NextResponse.json({ error: 'Esta etapa ya no admite avances.' }, { status: 409 });
+    }
+    const proyectoId = pedido.proyectoId;
+    const supabase = getServiceSupabase();
 
     // 1. Guardar avance
     const { data: avance, error: aErr } = await supabase

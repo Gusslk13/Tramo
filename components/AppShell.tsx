@@ -10,7 +10,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   const isLanding =
     pathname === '/' ||
     pathname?.startsWith('/demo') ||
-    pathname?.startsWith('/design-system') ||
     anchoCompleto.some((r) => pathname?.startsWith(r));
 
   if (isLanding) {

@@ -2,8 +2,9 @@ import { Webhook } from 'standardwebhooks';
 
 const PEY_API_BASE_URL = process.env.PEY_API_BASE_URL || 'https://api.pey.mx';
 const PEY_API_KEY = process.env.PEY_API_KEY || '';
-const PEY_WEBHOOK_SECRET = process.env.PEY_WEBHOOK_SECRET || 'whsec_demo_secret_tramo_2026';
-export const PAGOS_MODO = (process.env.PAGOS_MODO || 'simulado') as 'pey' | 'simulado';
+const PEY_WEBHOOK_SECRET = process.env.PEY_WEBHOOK_SECRET || '';
+// Sin PAGOS_MODO: en local se simula; compilado para producción se exige el cobro real.
+export const PAGOS_MODO = (process.env.PAGOS_MODO || (process.env.NODE_ENV === 'production' ? 'pey' : 'simulado')) as 'pey' | 'simulado';
 
 export interface CreatePushNotificationParams {
   amount: number;
@@ -11,7 +12,7 @@ export interface CreatePushNotificationParams {
   concept: string; // max 40 chars
   expiration?: number; // min 360s
   numRef?: string; // 1 a 7 dígitos
-  metadata?: Record<string, string>;
+  metadata?: Record<string, string | number | boolean | null>;
 }
 
 export interface CreateQrParams {
@@ -20,7 +21,7 @@ export interface CreateQrParams {
   expiration?: number; // 0 o min 360s
   numRef?: string; // 1 a 7 dígitos
   generateImage?: boolean;
-  metadata?: Record<string, string>;
+  metadata?: Record<string, string | number | boolean | null>;
 }
 
 export interface PeyTransactionResponse {
@@ -33,7 +34,7 @@ export interface PeyTransactionResponse {
   description?: string;
   dateCreated: number;
   datePaid?: number;
-  metadata?: Record<string, any>;
+  metadata?: Record<string, unknown>;
 }
 
 /**
@@ -51,15 +52,16 @@ export function formatearConcepto(concepto: string): string {
 }
 
 /**
- * 1. Crear cobro por Notificación Push (CoDi PN)
+ * 1. Crear cobro por Notificación Push (POST /codi/pn)
+ * Respuesta oficial Pey: { transactionId: string, codiId: string }
  */
 export async function crearCobroPushNotification(params: CreatePushNotificationParams) {
   if (PAGOS_MODO === 'simulado' || !PEY_API_KEY) {
-    const mockId = `pn_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-    const mockTxId = `tx_${Date.now()}`;
+    const mockTxId = `tx_sim_${Date.now()}`;
+    const mockCodiId = `${Date.now()}`.padEnd(20, '0').slice(0, 20);
     return {
-      id: mockId,
       transactionId: mockTxId,
+      codiId: mockCodiId,
       amount: params.amount,
       phoneNumber: params.phoneNumber,
       concept: formatearConcepto(params.concept),
@@ -75,7 +77,7 @@ export async function crearCobroPushNotification(params: CreatePushNotificationP
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${PEY_API_KEY}`,
+      Authorization: `Bearer ${PEY_API_KEY}`,
     },
     body: JSON.stringify({
       amount: params.amount,
@@ -96,18 +98,16 @@ export async function crearCobroPushNotification(params: CreatePushNotificationP
 }
 
 /**
- * 2. Crear cobro por Código QR (CoDi QR)
+ * 2. Crear cobro por Código QR (POST /codi/qr)
+ * Respuesta oficial Pey: { id: string, qrString: string, qrImage?: string | null }
  */
 export async function crearCobroQr(params: CreateQrParams) {
   if (PAGOS_MODO === 'simulado' || !PEY_API_KEY) {
-    const mockId = `qr_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
-    const mockTxId = `tx_${Date.now()}`;
-    // Cadena QR CoDi simulada con formato estándar Banxico
+    const mockId = `QR${Date.now().toString().slice(-8)}`;
     const qrString = `00020101021228400010MX.GOB.BANXICO0112CODI_BANXICO540${params.amount.toFixed(2)}5802MX5918Herreria Hernandez6011Mexico D.F.62170513${formatearConcepto(params.concept)}6304A1B2`;
-    
+
     return {
       id: mockId,
-      transactionId: mockTxId,
       amount: params.amount,
       concept: formatearConcepto(params.concept),
       expiration: params.expiration ?? 0,
@@ -123,7 +123,7 @@ export async function crearCobroQr(params: CreateQrParams) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Authorization': `Bearer ${PEY_API_KEY}`,
+      Authorization: `Bearer ${PEY_API_KEY}`,
     },
     body: JSON.stringify({
       amount: params.amount,
@@ -151,7 +151,7 @@ export async function consultarTransaccionPey(transactionId: string): Promise<Pe
     return {
       id: transactionId,
       status: 'PENDING',
-      amount: 100,
+      amount: 0.01,
       paymentMethod: 'CODI',
       dateCreated: Math.floor(Date.now() / 1000),
     };
@@ -160,7 +160,7 @@ export async function consultarTransaccionPey(transactionId: string): Promise<Pe
   const response = await fetch(`${PEY_API_BASE_URL}/transaction/${transactionId}`, {
     method: 'GET',
     headers: {
-      'Authorization': `Bearer ${PEY_API_KEY}`,
+      Authorization: `Bearer ${PEY_API_KEY}`,
     },
   });
 
@@ -173,17 +173,46 @@ export async function consultarTransaccionPey(transactionId: string): Promise<Pe
 }
 
 /**
+ * 3b. Consulta de transacciones de un QR CoDi (GET /transaction/codi/qr/{id})
+ */
+export async function consultarTransaccionesQrPey(qrId: string): Promise<{ items: PeyTransactionResponse[] }> {
+  if (PAGOS_MODO === 'simulado' || !PEY_API_KEY) {
+    return { items: [] };
+  }
+
+  const response = await fetch(`${PEY_API_BASE_URL}/transaction/codi/qr/${qrId}`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${PEY_API_KEY}`,
+    },
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(`Error en Pey API /transaction/codi/qr/${qrId}: ${response.status} - ${JSON.stringify(errorBody)}`);
+  }
+
+  return await response.json();
+}
+
+/**
  * 4. Verificación de Webhooks con el estándar Standard Webhooks (header webhook-signature)
  */
-export function verificarFirmaWebhook(rawPayload: string, headers: Record<string, string | string[] | undefined>): boolean {
+export function verificarFirmaWebhook(
+  rawPayload: string,
+  headers: Record<string, string | string[] | undefined>
+): boolean {
   if (PAGOS_MODO === 'simulado') {
-    // En modo simulado, validamos si viene de nuestro propio emulador de demo
     return true;
+  }
+
+  if (!PEY_WEBHOOK_SECRET) {
+    console.error('PEY_WEBHOOK_SECRET no está configurado en entorno real.');
+    return false;
   }
 
   try {
     const wh = new Webhook(PEY_WEBHOOK_SECRET);
-    // Standard Webhooks normaliza headers
     const normalizedHeaders: Record<string, string> = {};
     for (const [k, v] of Object.entries(headers)) {
       if (typeof v === 'string') {

@@ -14,9 +14,10 @@ Herramienta creada para el **Hackatón México 2026 de Pey (pey.build)** con el 
 
 ---
 
-## 🔄 Flujo End-to-End Implementado (8 Pantallas)
+## 🔄 Flujo End-to-End Implementado (Landing + 8 Pantallas)
 
-1. **Inicio del especialista ([`/`](app/page.tsx)):** Resumen de montos por cobrar / cobrados, chambas activas con barra de progreso por etapas y acceso rápido a nueva cotización.
+0. **Landing Page ([`/`](app/page.tsx)):** Presentación para el jurado del Hackatón México 2026 con el problema, comparativa, 4 pasos, ventajas, diagrama técnico animado de CoDi + Pey, preguntas frecuentes y acceso directo al demo.
+1. **Inicio del especialista ([`/app`](app/app/page.tsx)):** Resumen de montos por cobrar / cobrados, chambas activas con barra de progreso por etapas y acceso rápido a nueva cotización.
 2. **Crear cotización por etapas ([`/cotizaciones/nueva`](app/cotizaciones/nueva/page.tsx)):** División del trabajo en etapas (ej. Anticipo, Fabricación, Instalación), generación de enlace público único y envío directo por WhatsApp.
 3. **Cotización del cliente ([`/c/[token]`](app/c/[token]/page.tsx)):** El cliente abre el enlace sin instalar nada ni crear cuenta, revisa el desglose por etapas y procede a pagar el anticipo.
 4. **Pagar con CoDi ([`/c/[token]/pagar`](app/c/[token]/pagar/page.tsx)):** Soporta **Notificación Push al celular** (`POST /codi/pn`) y **Código QR** (`POST /codi/qr`) de la API oficial de Pey, con contador regresivo de expiración, regeneración de cobro y polling de estado (`GET /transaction/{id}`).

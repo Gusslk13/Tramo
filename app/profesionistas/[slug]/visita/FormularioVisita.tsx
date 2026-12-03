@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { CalendarCheck } from 'lucide-react';
 import { Button, Card, SelectField, TextArea, TextField } from '@/components/ui';
 import { mxn } from '@/lib/format';
-import { supabase } from '@/lib/supabase';
 
 const esUuid = (v: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
 
@@ -34,15 +33,13 @@ export function FormularioVisita({ pro, proId, slug, precio }: { pro: string; pr
     // Perfiles de ejemplo (sin base de datos) solo simulan el envío.
     if (esUuid(proId)) {
       setGuardando(true);
-      const { error } = await supabase.from('solicitudes').insert({
-        profesionista_id: proId,
-        tipo: 'visita',
-        colonia: colonia.trim(),
-        resumen: `Visita el ${fecha}, de ${horario}, en ${colonia.trim()}`,
-        detalle: { fecha, horario, detalle: detalle.trim() },
-      });
+      const respuesta = await fetch('/api/solicitudes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ profesionistaId: proId, fecha, horario, colonia: colonia.trim(), detalle: detalle.trim() }),
+      }).catch(() => null);
       setGuardando(false);
-      if (error) {
+      if (!respuesta?.ok) {
         setFalla('No pudimos enviar tu solicitud. Intenta de nuevo en un momento.');
         return;
       }
