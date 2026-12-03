@@ -140,16 +140,7 @@
   animation: pulseDot 2s ease-in-out infinite;
 }
 
-/* Landing: mosaico del fondo del teléfono, avisos flotantes y punto del dinero */
-.mosaico {
-  background-image:
-    radial-gradient(circle at 0 0, transparent 22px, rgba(255,255,255,.14) 23px, transparent 25px),
-    radial-gradient(circle at 100% 100%, transparent 22px, rgba(255,255,255,.14) 23px, transparent 25px),
-    linear-gradient(45deg, transparent 47%, rgba(79,209,197,.28) 47% 53%, transparent 53%);
-  background-size: 56px 56px;
-}
-@keyframes flota { 50% { transform: translateY(-8px); } }
-.flota { animation: flota 4s ease-in-out infinite; }
+/* Landing: punto del dinero que viaja */
 @keyframes viaje { from { left: 0; } to { left: calc(100% - 1rem); } }
 .viaje-punto { animation: viaje 2.8s var(--ease-fuerte) infinite; }
 

@@ -3,6 +3,7 @@ import { ArrowRight, Check, Gamepad2, LayoutDashboard, X } from 'lucide-react';
 import { Logo } from '@/components/ui';
 import { Calculadora } from '@/components/landing/Calculadora';
 import { FaqAccordion } from '@/components/landing/FaqAccordion';
+import { FondoCasa } from '@/components/landing/Ilustraciones';
 import { PhoneMockupConfirmed } from '@/components/landing/PhoneMockupConfirmed';
 import { Recorrido } from '@/components/landing/Recorrido';
 import { ViajeDelDinero } from '@/components/landing/ViajeDelDinero';
@@ -80,22 +81,10 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="relative animate-entra overflow-hidden rounded-[32px] bg-cobalt px-4 py-10 [animation-delay:180ms] sm:pt-24">
-            <div aria-hidden className="mosaico absolute inset-0" />
-            <div className="relative">
-              <div className="lg:[zoom:0.9]">
-                <PhoneMockupConfirmed />
-              </div>
-              <p className="flota absolute -top-[76px] left-0 hidden rounded-xl bg-white px-4 py-3 shadow-elevada sm:block">
-                <span className="block text-label-sm text-ink-soft">Te acaban de pagar</span>
-                <span className="num block font-display text-[24px] font-black text-acento">+ $4,000</span>
-              </p>
-              <p className="flota absolute bottom-3 right-3 hidden rounded-xl bg-white px-4 py-3 text-label-lg text-ink shadow-elevada [animation-delay:-2s] sm:flex sm:items-center sm:gap-2">
-                <span className="grid h-7 w-7 place-items-center rounded-full bg-acento text-white">
-                  <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
-                </span>
-                $0 de comisión
-              </p>
+          <div className="relative animate-entra overflow-hidden rounded-[32px] px-4 pb-6 pt-10 [animation-delay:180ms]">
+            <FondoCasa className="absolute inset-0 h-full w-full" />
+            <div className="relative [zoom:0.82] sm:[zoom:1] lg:[zoom:0.9]">
+              <PhoneMockupConfirmed />
             </div>
           </div>
         </section>

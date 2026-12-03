@@ -74,9 +74,59 @@ function Etiqueta({ x, y, texto, fondo = C.turquesa }: { x: number; y: number; t
   );
 }
 
+function Persona({ x, ropa }: { x: number; ropa: string }) {
+  return (
+    <g>
+      <path d={`M${x - 12} 258v40M${x + 12} 258v40`} stroke={C.noche} strokeWidth="16" strokeLinecap="round" />
+      <path d={`M${x - 30} 262v-52a30 30 0 0 1 60 0v52z`} fill={ropa} />
+      <circle cx={x} cy="154" r="25" fill={C.piel} />
+      <path d={`M${x - 25} 152a25 25 0 0 1 50 0c-14 -10 -36 -10 -50 0z`} fill={C.noche} />
+    </g>
+  );
+}
+
+function Billete({ x, y, giro }: { x: number; y: number; giro: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${giro})`}>
+      <rect width="52" height="30" rx="5" fill={C.turquesaClaro} stroke={C.turquesa} strokeWidth="3" />
+      <circle cx="26" cy="15" r="7" fill={C.turquesa} />
+    </g>
+  );
+}
+
+/** Fachada detrás del celular de la portada, con el mismo trazo que las escenas. */
+export function FondoCasa({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 520 660" preserveAspectRatio="xMidYMax slice" className={className} aria-hidden>
+      <rect width="520" height="660" fill={C.azulFondo} />
+      <circle cx="462" cy="130" r="28" fill={C.turquesaClaro} />
+      <path d="M30 146h70a18 18 0 0 0 0-36a28 28 0 0 0-52-6a22 22 0 0 0-18 42z" fill={C.blanco} />
+      <rect y="186" width="520" height="434" fill={C.azul} />
+      <rect y="170" width="520" height="20" fill={C.noche} />
+      {[28, 424].map((x) => (
+        <g key={x}>
+          <rect x={x} y="214" width="68" height="86" fill={C.turquesaClaro} />
+          <path d={`M${x + 34} 214v86M${x} 257h68`} stroke={C.noche} strokeWidth="5" />
+          <rect x={x - 8} y="300" width="84" height="10" fill={C.noche} />
+        </g>
+      ))}
+      {/* Portón instalado */}
+      <g stroke={C.azulClaro} fill="none">
+        <path d="M372 620V420h160" strokeWidth="9" />
+        <path d="M398 420v200M424 420v200M450 420v200M476 420v200M502 420v200M372 486h160" strokeWidth="6" />
+      </g>
+      {/* Maceta */}
+      <path d="M34 560h70l-9 60H43z" fill={C.noche} />
+      <path d="M69 560c-54-10-58-66-54-84 38 4 58 38 54 84zm0 0c50-14 58-62 54-84-38 8-60 38-54 84z" fill={C.turquesa} />
+      <path d="M69 560c-18-40-8-88 2-102 18 24 18 70-2 102z" fill={C.turquesaClaro} />
+      <rect y="620" width="520" height="40" fill={C.azulClaro} />
+    </svg>
+  );
+}
+
 const textos = [
   'Dibujo: el hueco del portón con sus medidas',
-  'Dibujo: tubos de acero comprados con el anticipo',
+  'Dibujo: el cliente le paga $4,000 de anticipo al herrero antes de que el portón exista',
   'Dibujo: el portón en fabricación y fotos del avance',
   'Dibujo: el portón terminado y aprobado',
   'Dibujo: el portón instalado en la casa',
@@ -101,20 +151,42 @@ export function Escena({ paso, className = '' }: { paso: number; className?: str
 
       {paso === 1 && (
         <>
-          {[0, 1, 2, 3].map((fila) =>
-            Array.from({ length: 5 - fila }, (_, i) => (
-              <g key={`${fila}-${i}`}>
-                <circle cx={110 + fila * 23 + i * 46} cy={277 - fila * 40} r="22" fill={C.azul} />
-                <circle cx={110 + fila * 23 + i * 46} cy={277 - fila * 40} r="11" fill={C.noche} />
-              </g>
-            )),
-          )}
-          <rect x="370" y="58" width="130" height="236" rx="22" fill={C.noche} />
-          <rect x="379" y="72" width="112" height="208" rx="14" fill={C.blanco} />
-          <Palomita x={435} y={140} />
-          <text x="435" y="216" textAnchor="middle" fontSize="26" fontWeight="800" fill={C.noche}>$4,000</text>
-          <text x="435" y="240" textAnchor="middle" fontSize="13" fill={C.noche}>Anticipo pagado</text>
-          <path d="M300 130h50m-14 -14l14 14l-14 14" fill="none" stroke={C.turquesa} strokeWidth="8" strokeLinecap="round" />
+          {/* De los tres pagos, solo el primero está hecho */}
+          {['Anticipo ✓', 'Avance', 'Entrega'].map((nombre, i) => (
+            <g key={nombre}>
+              <rect x={40 + i * 164} y="22" width="152" height="36" rx="10" fill={i ? C.blanco : C.turquesa} />
+              <text x={116 + i * 164} y="46" textAnchor="middle" fontSize="16" fontWeight="700" fill={i ? C.noche : C.blanco}>
+                {nombre}
+              </text>
+            </g>
+          ))}
+
+          {/* El portón todavía no existe */}
+          <g fill="none" stroke={C.azul} strokeWidth="4" strokeDasharray="9 8" opacity="0.6">
+            <path d="M192 298V196h176v102M236 196v102M280 196v102M324 196v102" />
+          </g>
+          <rect x="214" y="232" width="132" height="30" rx="8" fill={C.blanco} />
+          <text x="280" y="252" textAnchor="middle" fontSize="14" fontWeight="700" fill={C.azul}>Aún por hacer</text>
+
+          {/* El dinero pasa del cliente al herrero */}
+          <path d="M138 182C180 78 380 78 420 176" fill="none" stroke={C.turquesa} strokeWidth="6" strokeLinecap="round" strokeDasharray="2 14" />
+          <path d="M401 164l20 15l7 -24" fill="none" stroke={C.turquesa} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+          <Billete x={146} y={112} giro={-24} />
+          <Billete x={360} y={92} giro={18} />
+          <rect x="213" y="86" width="134" height="52" rx="12" fill={C.turquesa} stroke={C.blanco} strokeWidth="5" />
+          <text x="280" y="121" textAnchor="middle" fontSize="27" fontWeight="800" fill={C.blanco}>$4,000</text>
+
+          {/* Cliente, con su celular */}
+          <Persona x={92} ropa={C.turquesa} />
+          <path d="M104 214l32 -18" stroke={C.piel} strokeWidth="13" strokeLinecap="round" />
+          <rect x="128" y="168" width="22" height="38" rx="5" fill={C.noche} />
+
+          {/* Herrero, con careta levantada y mandil */}
+          <Persona x={468} ropa={C.azul} />
+          <path d="M456 214l-32 -18" stroke={C.piel} strokeWidth="13" strokeLinecap="round" />
+          <path d="M440 152a28 28 0 0 1 56 0z" fill={C.noche} />
+          <rect x="454" y="132" width="28" height="9" rx="3" fill={C.turquesaClaro} />
+          <path d="M450 212h36l6 60h-48z" fill={C.noche} />
         </>
       )}
 

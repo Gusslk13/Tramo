@@ -20,7 +20,7 @@ function useConteo(meta: number) {
     let id = 0;
     const inicio = performance.now();
     const paso = (t: number) => {
-      const p = Math.min(1, (t - inicio) / 600);
+      const p = Math.max(0, Math.min(1, (t - inicio) / 600));
       const v = Math.round(desde + (meta - desde) * (1 - Math.pow(1 - p, 3)));
       actual.current = v;
       setValor(v);
