@@ -204,7 +204,7 @@ export default function NuevaCotizacionPage() {
                 </label>
                 <textarea
                   rows={2}
-                  placeholder="Materiales, calibres, medidas, acabados acordados..."
+                  placeholder="Materiales, calibres, medidas, acabados acordados…"
                   value={descripcion}
                   onChange={(e) => setDescripcion(e.target.value)}
                   className="w-full px-gutter-md py-gutter-sm rounded-md border border-outline text-body-md text-on-surface focus:outline-primary bg-surface"
@@ -310,10 +310,10 @@ export default function NuevaCotizacionPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-gutter-sm"
+              className="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md hover:opacity-95 active:scale-98 transition flex items-center justify-center gap-gutter-sm"
             >
               {loading ? (
-                <span>Creando cotización...</span>
+                <span>Creando cotización…</span>
               ) : (
                 <>
                   <span className="material-symbols-outlined">send</span>

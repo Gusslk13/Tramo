@@ -31,7 +31,7 @@ export default function IngresarPage() {
   const destino = rol === 'cliente' ? '/pedidos' : '/especialista/panel';
 
   return (
-    <div className="grid min-h-screen place-items-center bg-canvas px-5 py-10">
+    <div className="grid min-h-dvh place-items-center bg-canvas px-5 py-10">
       <div className="w-full max-w-md">
         <Link href="/" aria-label="Tramo, ir al inicio" className="mb-6 inline-flex items-center gap-2 font-display text-headline-sm font-extrabold text-cobalt">
           <ArcoMark className="h-8 w-8" />

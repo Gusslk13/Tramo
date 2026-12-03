@@ -21,8 +21,8 @@ const variantes: Record<Variante, string> = {
   primario:
     'bg-cobalt text-white hover:bg-cobalt-700 hover:shadow-cobalto active:scale-[.98]',
   secundario:
-    'bg-paper text-ink border-line hover:border-cobalt hover:text-cobalt',
-  fantasma: 'bg-transparent text-ink-soft hover:bg-ink/5',
+    'bg-paper text-ink border-line hover:border-cobalt hover:text-cobalt active:scale-[.98]',
+  fantasma: 'bg-transparent text-ink-soft hover:bg-ink/5 active:bg-ink/10',
   acento: 'bg-acento text-white hover:bg-acento-700 active:scale-[.98]',
   peligro: 'bg-paper text-estado-cancelado border-estado-cancelado/30 hover:bg-estado-cancelado-bg',
 };

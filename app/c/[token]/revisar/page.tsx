@@ -360,7 +360,7 @@ function RevisarAvanceContent({
                 type="button"
                 disabled={!confirmadoEntregado || loading || !puedeAprobar}
                 onClick={handleAprobarYPagar}
-                className={`w-full min-h-[52px] rounded-full font-label text-label-lg shadow-lg flex items-center justify-center gap-gutter-sm transition-all ${
+                className={`w-full min-h-[52px] rounded-full font-label text-label-lg shadow-lg flex items-center justify-center gap-gutter-sm transition ${
                   confirmadoEntregado && !loading && puedeAprobar
                     ? 'bg-success text-on-success hover:opacity-95 active:scale-98 cursor-pointer'
                     : 'bg-surface-container-high text-outline cursor-not-allowed opacity-60 shadow-none'

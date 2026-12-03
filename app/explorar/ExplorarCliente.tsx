@@ -71,7 +71,7 @@ export function ExplorarCliente({ profesionistas }: { profesionistas: Profesioni
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <ClienteHeader actual="/explorar" />
       <main className="mx-auto max-w-pagina px-5 pb-16 pt-8 sm:px-8">
         <h1 className="font-display text-display-lg-mobile text-ink sm:text-display-lg">

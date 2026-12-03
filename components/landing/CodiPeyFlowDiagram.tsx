@@ -149,7 +149,7 @@ export const CodiPeyFlowDiagram: React.FC = () => {
                   ? '#2E7D5B'
                   : '#14213D'
               }
-              className="transition-all duration-300"
+              className="transition duration-300"
             />
           ))}
         </svg>
@@ -163,7 +163,7 @@ export const CodiPeyFlowDiagram: React.FC = () => {
                 key={step.number}
                 type="button"
                 onClick={() => setActiveIndex(idx)}
-                className={`text-left rounded-lg p-3.5 border transition-all duration-300 flex flex-col justify-between gap-2.5 relative ${
+                className={`text-left rounded-lg p-3.5 border transition duration-300 flex flex-col justify-between gap-2.5 relative ${
                   isActive
                     ? 'bg-primary-container/60 border-primary shadow-md -translate-y-0.5'
                     : 'bg-surface border-outline-variant hover:border-secondary/50'

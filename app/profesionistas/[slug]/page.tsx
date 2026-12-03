@@ -27,7 +27,7 @@ export default async function PerfilPage({ params }: { params: { slug: string } 
   const proyectos = susServicios.filter((s) => s.modalidad !== 'visita');
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <ClienteHeader />
       <main className="mx-auto max-w-pagina px-5 pb-28 pt-6 sm:px-8 lg:pb-16">
         <Link href="/explorar" className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
@@ -200,7 +200,7 @@ export default async function PerfilPage({ params }: { params: { slug: string } 
       </main>
 
       {/* Barra fija en móvil */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-5 py-3 backdrop-blur lg:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur lg:hidden">
         <div className="mx-auto flex max-w-pagina items-center justify-between gap-4">
           <div>
             <p className="text-body-sm text-ink-soft">Desde</p>

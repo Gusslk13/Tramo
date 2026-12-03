@@ -14,7 +14,7 @@ export default async function ServicioPage({ params }: { params: { id: string } 
   if (!pro) notFound();
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <ClienteHeader />
       <main className="mx-auto max-w-pagina px-5 pb-16 pt-6 sm:px-8">
         <Link href={`/profesionistas/${pro.slug}`} className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">

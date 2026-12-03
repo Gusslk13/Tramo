@@ -7,7 +7,7 @@ import { mxn, plural } from '@/lib/format';
 
 export default function PanelEspecialistaPage() {
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <EspecialistaHeader actual="/especialista/panel" />
       <main className="mx-auto max-w-pagina px-5 pb-16 pt-8 sm:px-8">
         <div className="flex flex-wrap items-center gap-3">

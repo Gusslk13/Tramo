@@ -13,7 +13,7 @@ export default async function VisitaPage({ params }: { params: { slug: string } 
   const visita = (await getServicios()).find((s) => s.profesionista_id === pro.id && s.modalidad === 'visita');
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <ClienteHeader />
       <main className="mx-auto max-w-2xl px-5 pb-16 pt-6 sm:px-8">
         <Link href={`/profesionistas/${pro.slug}`} className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">

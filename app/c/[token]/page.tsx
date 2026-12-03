@@ -128,7 +128,7 @@ export default async function CotizacionClientePage({
           {!anticipoPagado ? (
             <Link
               href={`/c/${token}/pagar?etapaId=${etapaAnticipo?.id}`}
-              className="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 active:scale-98 transition-all"
+              className="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 active:scale-98 transition"
             >
               <span className="material-symbols-outlined text-[20px]">qr_code_2</span>
               <span>
@@ -138,7 +138,7 @@ export default async function CotizacionClientePage({
           ) : (
             <Link
               href={`/c/${token}/pedido`}
-              className="w-full min-h-[52px] rounded-full bg-secondary text-on-secondary font-label text-label-lg shadow-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 active:scale-98 transition-all"
+              className="w-full min-h-[52px] rounded-full bg-secondary text-on-secondary font-label text-label-lg shadow-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 active:scale-98 transition"
             >
               <span className="material-symbols-outlined text-[20px]">checklist</span>
               <span>Ver seguimiento del pedido y avances</span>

@@ -31,7 +31,7 @@ function descargarCsv() {
 export default function HistorialPage() {
   const total = historialCobros.reduce((s, c) => s + c.monto, 0);
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <div className="print:hidden">
         <EspecialistaHeader />
       </div>

@@ -127,7 +127,7 @@ const TECH_CARDS = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
+    <div className="min-h-dvh flex flex-col bg-surface text-on-surface">
       {/* Barra de navegación sobria */}
       <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur border-b border-outline-variant">
         <div className="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">

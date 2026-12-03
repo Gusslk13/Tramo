@@ -10,7 +10,7 @@ export const BottomNav: React.FC = () => {
   return (
     <nav 
       aria-label="Navegación principal" 
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[410px] bg-surface-container border-t border-outline-variant z-30"
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[410px] bg-surface-container border-t border-outline-variant z-30 pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="grid grid-cols-3 h-16">
         <li>

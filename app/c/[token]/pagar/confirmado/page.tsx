@@ -91,7 +91,7 @@ export default async function PagoConfirmadoPage({
         <div className="pt-2 flex flex-col gap-gutter-sm">
           <Link
             href={`/c/${token}/pedido`}
-            className="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 active:scale-98 transition-all"
+            className="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-lg flex items-center justify-center gap-gutter-sm hover:opacity-95 active:scale-98 transition"
           >
             <span className="material-symbols-outlined text-[20px]">timeline</span>
             <span>Ver línea de tiempo del pedido</span>

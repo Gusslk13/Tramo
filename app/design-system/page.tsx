@@ -59,7 +59,7 @@ const indice = [
 export default function DesignSystemPage() {
   const [pro] = profesionistas;
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur">
         <div className="mx-auto flex max-w-pagina items-center gap-6 px-5 py-3">
           <Logo />

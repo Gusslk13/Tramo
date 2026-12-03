@@ -84,7 +84,7 @@ export default function NuevoServicioPage() {
 
   if (publicado) {
     return (
-      <div className="min-h-screen bg-canvas">
+      <div className="min-h-dvh bg-canvas">
         <EspecialistaHeader actual="/especialista/servicios/nuevo" />
         <main className="mx-auto max-w-2xl px-5 py-12 sm:px-8">
           <Card className="p-8 text-center" role="status">
@@ -107,7 +107,7 @@ export default function NuevoServicioPage() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <EspecialistaHeader actual="/especialista/servicios/nuevo" />
       <main className="mx-auto max-w-pagina px-5 pb-16 pt-8 sm:px-8">
         <h1 className="font-display text-display-lg-mobile text-ink sm:text-display-lg">Publicar un servicio</h1>

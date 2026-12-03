@@ -56,7 +56,7 @@ export function PaySheet({ solicitud, fase, onMetodo, onGenerar, onCerrar, onVer
         role="dialog"
         aria-modal="true"
         aria-labelledby="pay-titulo"
-        className="relative w-full max-w-md animate-hoja-sube rounded-t-[28px] bg-paper p-6 shadow-hoja sm:rounded-[28px]"
+        className="relative max-h-[92dvh] w-full max-w-md overflow-y-auto overscroll-contain animate-hoja-sube rounded-t-[28px] bg-paper p-6 shadow-hoja sm:rounded-[28px]"
         style={{ paddingBottom: 'calc(1.5rem + env(safe-area-inset-bottom))' }}
       >
         <button

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Bricolage_Grotesque, Hanken_Grotesk } from 'next/font/google';
 import './globals.css';
 import { AppShell } from '@/components/AppShell';
@@ -20,6 +20,13 @@ export const metadata: Metadata = {
     'Tramo ayuda a especialistas de oficios a cotizar por etapas y cobrar cada avance con CoDi vía Pey, directo a su cuenta.',
 };
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#F6F1EA',
+};
+
 export default function RootLayout({
   children,
 }: {
@@ -35,8 +42,13 @@ export default function RootLayout({
           rel="stylesheet" 
         />
       </head>
-      <body className="bg-canvas min-h-screen text-ink antialiased font-body">
-        <AppShell>{children}</AppShell>
+      <body className="bg-canvas min-h-dvh text-ink antialiased font-body">
+        <a href="#contenido" className="salto-contenido">
+          Saltar al contenido
+        </a>
+        <div id="contenido" tabIndex={-1} className="outline-none">
+          <AppShell>{children}</AppShell>
+        </div>
       </body>
     </html>
   );

@@ -64,7 +64,7 @@ export const FaqAccordion: React.FC = () => {
               </span>
             </button>
             <div
-              className={`grid transition-all duration-200 ease-out ${
+              className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
                 isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
               }`}
             >

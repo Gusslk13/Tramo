@@ -73,7 +73,7 @@ export default function RegistroEspecialistaPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <header className="mx-auto flex h-16 max-w-2xl items-center px-5 sm:px-8">
         <Link href="/" aria-label="Tramo, ir al inicio">
           <ArcoMark className="h-8 w-8" />

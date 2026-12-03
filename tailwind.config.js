@@ -18,6 +18,8 @@ const cobalt = {
 const acento = { 50: '#DCF1F0', 300: '#5CC4BE', DEFAULT: '#0B7A75', 700: '#075652' };
 
 module.exports = {
+  // Los estilos hover solo aplican con mouse: en teléfono no se quedan "pegados".
+  future: { hoverOnlyWhenSupported: true },
   content: [
     './app/**/*.{js,ts,jsx,tsx,mdx}',
     './pages/**/*.{js,ts,jsx,tsx,mdx}',

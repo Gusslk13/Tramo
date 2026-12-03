@@ -58,7 +58,7 @@ export default function OfertaPage() {
 
   if (enviada) {
     return (
-      <div className="min-h-screen bg-canvas">
+      <div className="min-h-dvh bg-canvas">
         <EspecialistaHeader />
         <main className="mx-auto max-w-2xl px-5 py-12 sm:px-8">
           <Card className="p-8 text-center" role="status">
@@ -80,7 +80,7 @@ export default function OfertaPage() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <EspecialistaHeader />
       <main className="mx-auto max-w-pagina px-5 pb-16 pt-8 sm:px-8">
         <Link href="/especialista/panel" className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">

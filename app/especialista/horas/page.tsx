@@ -47,7 +47,7 @@ export default function HorasPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <EspecialistaHeader />
       <main className="mx-auto max-w-pagina px-5 pb-16 pt-8 sm:px-8">
         <Link href="/especialista/panel" className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">

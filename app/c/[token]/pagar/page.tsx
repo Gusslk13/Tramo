@@ -209,7 +209,7 @@ function PagarCodiContent({
             <button
               type="button"
               onClick={() => handleSelectTab('PN')}
-              className={`py-gutter-sm rounded-lg font-label text-label-md flex items-center justify-center gap-gutter-xs transition-all ${
+              className={`py-gutter-sm rounded-lg font-label text-label-md flex items-center justify-center gap-gutter-xs transition ${
                 metodo === 'PN'
                   ? 'bg-surface text-secondary shadow-sm font-bold'
                   : 'text-on-surface-variant hover:text-on-surface'
@@ -222,7 +222,7 @@ function PagarCodiContent({
             <button
               type="button"
               onClick={() => handleSelectTab('QR')}
-              className={`py-gutter-sm rounded-lg font-label text-label-md flex items-center justify-center gap-gutter-xs transition-all ${
+              className={`py-gutter-sm rounded-lg font-label text-label-md flex items-center justify-center gap-gutter-xs transition ${
                 metodo === 'QR'
                   ? 'bg-surface text-secondary shadow-sm font-bold'
                   : 'text-on-surface-variant hover:text-on-surface'
@@ -264,10 +264,10 @@ function PagarCodiContent({
                   <button
                     type="submit"
                     disabled={loading}
-                    className="w-full min-h-[48px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-gutter-sm"
+                    className="w-full min-h-[48px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md hover:opacity-95 active:scale-98 transition flex items-center justify-center gap-gutter-sm"
                   >
                     {loading ? (
-                      <span>Generando cobro CoDi...</span>
+                      <span>Generando cobro CoDi…</span>
                     ) : (
                       <>
                         <span className="material-symbols-outlined">send</span>
@@ -395,7 +395,7 @@ function PagarCodiContent({
             type="button"
             disabled={loading}
             onClick={handleSimularWebhookDemo}
-            className="w-full py-2 px-3 rounded-full bg-secondary text-on-secondary font-label text-label-sm shadow-sm hover:opacity-90 transition-all flex items-center justify-center gap-1"
+            className="w-full py-2 px-3 rounded-full bg-secondary text-on-secondary font-label text-label-sm shadow-sm hover:opacity-90 transition flex items-center justify-center gap-1"
           >
             <span className="material-symbols-outlined text-[16px]">touch_app</span>
             <span>Simular pago recibido (Webhook Pey)</span>
@@ -415,7 +415,7 @@ function PagarCodiContent({
 
 export default function PagarCodiPage(props: { params: { token: string } }) {
   return (
-    <Suspense fallback={<div className="p-8 text-center font-label text-on-surface-variant">Cargando opciones de cobro CoDi...</div>}>
+    <Suspense fallback={<div className="p-8 text-center font-label text-on-surface-variant">Cargando opciones de cobro CoDi…</div>}>
       <PagarCodiContent {...props} />
     </Suspense>
   );

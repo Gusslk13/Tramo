@@ -11,7 +11,7 @@ export default function PedidoPage({ params }: { params: { id: string } }) {
   const pedido = pedidosEjemplo.find((p) => p.id === params.id);
   if (!pedido) notFound();
   return (
-    <div className="min-h-screen bg-canvas">
+    <div className="min-h-dvh bg-canvas">
       <ClienteHeader actual="/pedidos" />
       <PedidoDetalle pedido={pedido} />
     </div>

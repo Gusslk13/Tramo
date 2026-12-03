@@ -23,7 +23,7 @@ export function QrCliente({ pro }: { pro: Profesionista }) {
   }, [pro.slug]);
 
   return (
-    <div className="min-h-screen bg-canvas print:bg-white">
+    <div className="min-h-dvh bg-canvas print:bg-white">
       <div className="print:hidden">
         <EspecialistaHeader />
       </div>

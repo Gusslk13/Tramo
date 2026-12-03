@@ -162,7 +162,7 @@ function SubirAvanceContent({
             <div className="flex gap-gutter-xs pt-1">
               <input
                 type="url"
-                placeholder="Pegar URL de foto o tomar del carrete..."
+                placeholder="Pegar URL de foto o tomar del carrete…"
                 value={nuevaFotoUrl}
                 onChange={(e) => setNuevaFotoUrl(e.target.value)}
                 className="flex-1 px-gutter-sm py-1.5 rounded-md border border-outline text-body-md text-on-surface text-xs bg-surface"
@@ -204,10 +204,10 @@ function SubirAvanceContent({
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md hover:opacity-95 active:scale-98 transition-all flex items-center justify-center gap-gutter-sm"
+            className="w-full min-h-[52px] rounded-full bg-primary text-on-primary font-label text-label-lg shadow-md hover:opacity-95 active:scale-98 transition flex items-center justify-center gap-gutter-sm"
           >
             {loading ? (
-              <span>Enviando avance al cliente...</span>
+              <span>Enviando avance al cliente…</span>
             ) : (
               <>
                 <span className="material-symbols-outlined">send</span>
@@ -225,7 +225,7 @@ function SubirAvanceContent({
 
 export default function SubirAvancePage(props: { params: { id: string } }) {
   return (
-    <Suspense fallback={<div className="p-8 text-center font-label text-on-surface-variant">Cargando subida de avance...</div>}>
+    <Suspense fallback={<div className="p-8 text-center font-label text-on-surface-variant">Cargando subida de avance…</div>}>
       <SubirAvanceContent {...props} />
     </Suspense>
   );
