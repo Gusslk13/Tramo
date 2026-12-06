@@ -251,7 +251,7 @@ export function DemoApp() {
           <DemoTag />
           <p className="mt-2 text-body-md text-ink-soft">
             {cliente.nombre} contrata a {especialista.nombre_negocio} para un portón de $12,000. Personas, negocio y montos son
-            inventados{cobro.activo ? '; el cobro real de $1.00 sí mueve dinero.' : ': nada se guarda.'}
+            inventados{cobro.activo ? '. El cobro de $1.00 de la escena 4 es real, con CoDi y Pey.' : ': nada se guarda.'}
           </p>
           <p className="mt-3 hidden text-body-sm text-ink-soft lg:block">
             El anillo turquesa marca el siguiente toque. También puedes usar las flechas del teclado para cambiar de escena.
