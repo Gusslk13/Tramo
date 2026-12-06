@@ -19,8 +19,7 @@ dist
 *.pem
 
 # Local env files - NEVER COMMIT SECRETS
-.env*.local
-.env
+.env*
 !.env.example
 
 # Vercel
@@ -30,4 +29,6 @@ dist
 *.tsbuildinfo
 next-env.d.ts
 
-.vercel
+# Herramientas locales y archivos comprimidos
+.claude/
+*.zip
