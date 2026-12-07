@@ -66,7 +66,8 @@ export async function POST(req: NextRequest) {
       etapa_id: etapaId,
       proyecto_id: proyectoId,
       tipo: 'QR',
-      pey_transaction_id: peyResponse.transactionId || peyResponse.id,
+      // Un QR aún no tiene transacción; el webhook y la consulta la llenan al pagarse.
+      pey_transaction_id: null,
       pey_resource_id: peyResponse.id,
       num_ref: numRef,
       monto: Number(etapa.monto),

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 interface EnvStatus {
   pagosModo: string;
@@ -8,6 +8,20 @@ interface EnvStatus {
   hasPeyWebhookSecret: boolean;
   peyBaseUrl: string;
 }
+
+interface CobroGuardado {
+  id: string;
+  tipo: 'QR' | 'PN';
+  estado: 'PENDING' | 'PAID';
+  monto: number;
+  concepto: string | null;
+  referencia: string | null;
+  creado: string;
+  pagado: string | null;
+}
+
+const fechaCorta = (iso: string) =>
+  new Date(iso).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 export default function DevPagosPage() {
   const [envStatus, setEnvStatus] = useState<EnvStatus | null>(null);
@@ -19,6 +33,21 @@ export default function DevPagosPage() {
   const [pnResult, setPnResult] = useState<{ transactionId?: string; codiId?: string } | null>(null);
   const [qrResult, setQrResult] = useState<{ id?: string; qrString?: string; qrImage?: string } | null>(null);
   const [txStatus, setTxStatus] = useState<'IDLE' | 'PENDING' | 'PAID'>('IDLE');
+  const [cobros, setCobros] = useState<CobroGuardado[] | null>(null);
+  const [errorLista, setErrorLista] = useState('');
+
+  // Cobros guardados en la base: sobreviven a recargar la página.
+  const cargarCobros = useCallback(async () => {
+    try {
+      const res = await fetch('/api/dev/pagos?cobros=1', { headers: { 'x-demo-pin': pin }, cache: 'no-store' });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'No se pudo leer la lista.');
+      setCobros(json.cobros);
+      setErrorLista('');
+    } catch (e) {
+      setErrorLista(e instanceof Error ? e.message : 'No se pudo leer la lista.');
+    }
+  }, [pin]);
 
   useEffect(() => {
     fetch('/api/dev/pagos')
@@ -51,6 +80,21 @@ export default function DevPagosPage() {
     return () => clearInterval(interval);
   }, [txStatus, pnResult?.transactionId, qrResult?.id, pin]);
 
+  const hayPendientes = Boolean(cobros?.some((c) => c.estado === 'PENDING'));
+  useEffect(() => {
+    if (!cobros || !hayPendientes) return;
+    const t = setInterval(cargarCobros, 4000);
+    return () => clearInterval(t);
+  }, [cobros, hayPendientes, cargarCobros]);
+
+  // Si la lista ya dice pagado, el cobro de esta pantalla también.
+  useEffect(() => {
+    const referencia = qrResult?.id || pnResult?.transactionId;
+    if (txStatus === 'PENDING' && referencia && cobros?.some((c) => c.referencia === referencia && c.estado === 'PAID')) {
+      setTxStatus('PAID');
+    }
+  }, [cobros, txStatus, qrResult?.id, pnResult?.transactionId]);
+
   const handleTestPush = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -71,6 +115,7 @@ export default function DevPagosPage() {
       if (!res.ok) throw new Error(json.error || 'Error al enviar Push');
       setPnResult(json.data);
       setTxStatus('PENDING');
+      cargarCobros();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error');
     } finally {
@@ -96,6 +141,7 @@ export default function DevPagosPage() {
       if (!res.ok) throw new Error(json.error || 'Error al generar QR');
       setQrResult(json.data);
       setTxStatus('PENDING');
+      cargarCobros();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Error');
     } finally {
@@ -212,6 +258,46 @@ export default function DevPagosPage() {
           {txStatus === 'PAID'
             ? '¡Pago de $0.01 confirmado (PAID)!'
             : 'Esperando confirmación en tu app bancaria...'}
+        </div>
+      )}
+
+      {envStatus?.pagosModo === 'pey' && (
+        <div className="bg-surface-container border border-outline-variant rounded-lg p-4 flex flex-col gap-3">
+          <h2 className="font-title text-title-md text-secondary">Cobros guardados</h2>
+          <button
+            type="button"
+            onClick={cargarCobros}
+            disabled={pin.length < 6}
+            className="w-full py-2.5 rounded-full border border-outline bg-surface font-label text-label-md disabled:opacity-50"
+          >
+            {cobros ? 'Actualizar' : 'Ver cobros guardados'}
+          </button>
+          {pin.length < 6 && <span className="text-xs text-on-surface-variant">Escribe el PIN para ver los cobros guardados.</span>}
+          {errorLista && <span className="text-xs text-error">{errorLista}</span>}
+          {cobros && cobros.length === 0 && <span className="text-xs text-on-surface-variant">Todavía no hay cobros guardados.</span>}
+          {cobros && cobros.length > 0 && (
+            <ul className="flex flex-col gap-2">
+              {cobros.map((c) => (
+                <li key={c.id} className="rounded-md border border-outline-variant bg-surface p-3 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold">
+                      {c.tipo === 'QR' ? 'QR' : 'Push'} · ${c.monto.toFixed(2)}
+                    </span>
+                    <span className={c.estado === 'PAID' ? 'font-bold text-success' : 'font-bold text-on-surface-variant'}>
+                      {c.estado === 'PAID' ? 'PAID' : 'Pendiente'}
+                    </span>
+                  </div>
+                  <div className="mt-1 break-all font-mono text-[11px] text-on-surface-variant">
+                    {c.tipo === 'QR' ? 'QR ID' : 'Folio'}: {c.referencia ?? 'sin referencia'}
+                  </div>
+                  <div className="text-[11px] text-on-surface-variant">
+                    Creado {fechaCorta(c.creado)}
+                    {c.pagado ? ` · Pagado ${fechaCorta(c.pagado)}` : ''}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 

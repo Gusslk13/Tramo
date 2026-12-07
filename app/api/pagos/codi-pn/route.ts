@@ -61,7 +61,7 @@ export async function POST(req: NextRequest) {
       proyecto_id: proyectoId,
       tipo: 'PN',
       pey_transaction_id: peyResponse.transactionId || peyResponse.id,
-      pey_resource_id: peyResponse.id,
+      pey_resource_id: peyResponse.codiId ?? peyResponse.id ?? null,
       num_ref: numRef,
       monto: Number(etapa.monto),
       concepto,

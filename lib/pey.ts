@@ -159,6 +159,7 @@ export async function consultarTransaccionPey(transactionId: string): Promise<Pe
 
   const response = await fetch(`${PEY_API_BASE_URL}/transaction/${transactionId}`, {
     method: 'GET',
+    cache: 'no-store',
     headers: {
       Authorization: `Bearer ${PEY_API_KEY}`,
     },
@@ -182,6 +183,7 @@ export async function consultarTransaccionesQrPey(qrId: string): Promise<{ items
 
   const response = await fetch(`${PEY_API_BASE_URL}/transaction/codi/qr/${qrId}`, {
     method: 'GET',
+    cache: 'no-store',
     headers: {
       Authorization: `Bearer ${PEY_API_KEY}`,
     },

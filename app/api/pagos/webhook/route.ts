@@ -2,9 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServiceSupabase } from '@/lib/supabase';
 import { verificarFirmaWebhook } from '@/lib/pey';
 import { cobroRealPosible, MONTO_PRUEBA, ORIGEN_DEMO, selloWebhook } from '@/lib/cobroSeguro';
+import { marcarPagoGuardado, ORIGEN_DEV, registrarPagoEtapa } from '@/lib/pagosDb';
 
+/**
+ * Webhook de Pey (Standard Webhooks). Formato de codi.qr.payment_received y codi.pn.payment_received:
+ * { type, amount, transactionId, codiQrId (solo QR), datePaid, metadata: { externalMetadata: {...} } }
+ */
 export async function POST(req: NextRequest) {
   try {
+    // El cuerpo se lee crudo: la firma se calcula sobre el texto exacto que mandó Pey.
     const rawBody = await req.text();
 
     const headersObj: Record<string, string> = {};
@@ -12,7 +18,7 @@ export async function POST(req: NextRequest) {
       headersObj[key.toLowerCase()] = val;
     });
 
-    // 1. Verificación obligatoria de firma Standard Webhooks
+    // 1. Verificación obligatoria de firma
     const esValido = verificarFirmaWebhook(rawBody, headersObj);
     if (!esValido) {
       console.error('Firma de webhook de Pey inválida. Rechazando solicitud.');
@@ -30,22 +36,20 @@ export async function POST(req: NextRequest) {
 
     // Pey envía los campos en el nivel superior, con metadata.externalMetadata
     const payloadData = event.data || event;
-    const externalMeta =
-      payloadData.metadata?.externalMetadata ||
-      payloadData.metadata ||
-      {};
+    const externalMeta = payloadData.metadata?.externalMetadata || payloadData.metadata || {};
+    const transactionId: string | undefined = payloadData.transactionId || payloadData.id || undefined;
+    const codiQrId: string | undefined = payloadData.codiQrId || undefined;
+    const datePaid: number | undefined = typeof payloadData.datePaid === 'number' ? payloadData.datePaid : undefined;
 
     // Cobro de prueba del demo: no tiene etapa en la base; solo se anota que se pagó.
     if (externalMeta.source === ORIGEN_DEMO) {
       // En simulación la firma no se verifica, así que no se anota nada.
-      if (cobroRealPosible() && (payloadData.transactionId || payloadData.id || payloadData.codiQrId)) {
-        const transactionId: string | undefined = payloadData.transactionId || payloadData.id;
-        const recurso: string | undefined = payloadData.codiQrId;
-        const ids = [transactionId, recurso].filter((id): id is string => Boolean(id));
+      if (cobroRealPosible() && (transactionId || codiQrId)) {
+        const ids = [transactionId, codiQrId].filter((id): id is string => Boolean(id));
         const { error } = await supabase.from('pagos_codi').insert({
           tipo: eventType === 'codi.qr.payment_received' ? 'QR' : 'PN',
           pey_transaction_id: transactionId ?? null,
-          pey_resource_id: recurso ?? null,
+          pey_resource_id: codiQrId ?? null,
           monto: MONTO_PRUEBA,
           concepto: ORIGEN_DEMO,
           estado: 'PAID',
@@ -57,121 +61,56 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ received: true, demo: true });
     }
 
-    let etapaId: string | undefined = externalMeta.stageId || externalMeta.etapaId;
-    let proyectoId: string | undefined = externalMeta.projectId || externalMeta.proyectoId;
-
-    // Respaldo: buscar en pagos_codi por transactionId o codiQrId si no vino stageId
-    if (!etapaId && (payloadData.transactionId || payloadData.codiQrId)) {
-      const orFilter = [
-        payloadData.transactionId ? `pey_transaction_id.eq.${payloadData.transactionId}` : null,
-        payloadData.codiQrId ? `pey_resource_id.eq.${payloadData.codiQrId}` : null,
-      ]
-        .filter(Boolean)
-        .join(',');
-
-      if (orFilter) {
-        const { data: pagoRow } = await supabase
+    // Busca el cobro guardado por la transacción (push) o por el ID del QR.
+    const filtro = [
+      transactionId ? `pey_transaction_id.eq.${transactionId}` : null,
+      codiQrId ? `pey_resource_id.eq.${codiQrId}` : null,
+    ]
+      .filter(Boolean)
+      .join(',');
+    const { data: pagoRow } = filtro
+      ? await supabase
           .from('pagos_codi')
-          .select('etapa_id, proyecto_id')
-          .or(orFilter)
+          .select('id, etapa_id, estado, raw_data')
+          .or(filtro)
           .order('created_at', { ascending: false })
           .limit(1)
-          .maybeSingle();
+          .maybeSingle()
+      : { data: null };
 
-        if (pagoRow) {
-          etapaId = pagoRow.etapa_id;
-          proyectoId = pagoRow.proyecto_id;
-        }
+    // Cobro de prueba de /dev/pagos: queda guardado como pagado y no toca ninguna etapa.
+    const esPruebaDev = externalMeta.source === ORIGEN_DEV || externalMeta.devTest === 'true' || externalMeta.devTest === true;
+    if (esPruebaDev) {
+      if (pagoRow) {
+        await marcarPagoGuardado(supabase, pagoRow.id, {
+          transactionId,
+          datePaid,
+          evento: event,
+          rawActual: pagoRow.raw_data as Record<string, unknown> | null,
+        });
+      } else {
+        console.warn('Webhook de prueba sin cobro guardado:', { transactionId, codiQrId });
       }
+      return NextResponse.json({ received: true, devTest: true, guardado: Boolean(pagoRow), transactionId, amount: payloadData.amount });
     }
 
+    // Cobro de una etapa: sale de la metadata o, si no viene, del cobro guardado.
+    const etapaId: string | undefined = externalMeta.stageId || externalMeta.etapaId || pagoRow?.etapa_id || undefined;
     if (!etapaId) {
-      // Si es una prueba directa de /dev/pagos sin etapa asociada, igual confirmamos recepción
-      if (externalMeta.devTest === 'true' || externalMeta.devTest === true) {
-        return NextResponse.json({
-          received: true,
-          devTest: true,
-          transactionId: payloadData.transactionId,
-          amount: payloadData.amount,
-        });
-      }
-      console.warn('Webhook recibido sin stageId en metadata:', payloadData);
+      console.warn('Webhook recibido sin etapa ni cobro guardado:', { transactionId, codiQrId });
       return NextResponse.json({ error: 'Falta stageId en metadata' }, { status: 400 });
     }
 
-    // 2. Consultar etapa actual
-    const { data: etapa, error: etapaErr } = await supabase
-      .from('etapas')
-      .select('*, proyecto:proyectos(*)')
-      .eq('id', etapaId)
-      .single();
-
-    if (etapaErr || !etapa) {
+    const resultado = await registrarPagoEtapa(supabase, etapaId, { via: 'webhook', transactionId, datePaid, evento: event });
+    if (resultado.estado === 'no-existe') {
       return NextResponse.json({ error: 'Etapa no encontrada' }, { status: 404 });
     }
-
-    // Regla: evitar cobros duplicados
-    if (etapa.estado === 'pagada') {
+    if (resultado.estado === 'ya-pagada') {
       return NextResponse.json({ received: true, alreadyPaid: true });
     }
-
-    const nowIso = new Date().toISOString();
-
-    // 3. Marcar etapa como pagada
-    await supabase
-      .from('etapas')
-      .update({
-        estado: 'pagada',
-        fecha_pago: nowIso,
-      })
-      .eq('id', etapaId);
-
-    // 4. Actualizar registro de pago CoDi
-    await supabase
-      .from('pagos_codi')
-      .update({
-        estado: 'PAID',
-        pey_transaction_id: payloadData.transactionId || undefined,
-        fecha_pago: nowIso,
-        raw_data: event,
-      })
-      .eq('etapa_id', etapaId)
-      .eq('estado', 'PENDING');
-
-    // 5. Registrar en la línea de tiempo oficial
-    const esAnticipo = etapa.numero === 1;
-    await supabase.from('linea_tiempo').insert({
-      proyecto_id: proyectoId || etapa.proyecto_id,
-      etapa_id: etapa.id,
-      tipo_evento: esAnticipo ? 'anticipo_pagado' : 'etapa_pagada',
-      titulo: esAnticipo ? 'Anticipo pagado con CoDi' : `Etapa ${etapa.numero}: ${etapa.nombre} pagada`,
-      descripcion: `Pago confirmado de $${Number(etapa.monto).toLocaleString('es-MX')} MXN vía CoDi. Acreditación directa e inmediata sin comisión.`,
-      autor: 'cliente',
-    });
-
-    // 6. Activar la siguiente etapa en 'en_chamba' si existe
-    const { data: siguienteEtapa } = await supabase
-      .from('etapas')
-      .select('id')
-      .eq('proyecto_id', etapa.proyecto_id)
-      .eq('numero', etapa.numero + 1)
-      .single();
-
-    if (siguienteEtapa) {
-      await supabase
-        .from('etapas')
-        .update({ estado: 'en_chamba' })
-        .eq('id', siguienteEtapa.id);
-    } else {
-      await supabase
-        .from('proyectos')
-        .update({ estado: 'completada' })
-        .eq('id', etapa.proyecto_id);
-    }
-
     return NextResponse.json({
       success: true,
-      message: `Etapa ${etapa.numero} marcada como pagada con éxito.`,
+      message: `Etapa ${resultado.etapa?.numero} marcada como pagada con éxito.`,
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Error procesando webhook';
