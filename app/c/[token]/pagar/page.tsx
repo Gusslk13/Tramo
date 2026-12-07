@@ -1,4 +1,6 @@
 'use client';
+import { AvisoErrorPago } from '@/components/pagos/AvisoErrorPago';
+import { avisoDe, ErrorConAviso, infoDesdeRespuesta, infoErrorPago, type InfoErrorPago } from '@/lib/erroresPago';
 
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -24,7 +26,7 @@ function PagarCodiContent({
   const [qrData, setQrData] = useState<{ qrImage?: string; qrString?: string; expiration?: number; numRef?: string } | null>(null);
   const [segundosRestantes, setSegundosRestantes] = useState(360);
   const [expirado, setExpirado] = useState(false);
-  const [errorMsg, setErrorMsg] = useState('');
+  const [errorMsg, setErrorMsg] = useState<InfoErrorPago | null>(null);
   // Mientras no haya cuentas, el servidor pide un PIN para mandar cobros reales.
   const [pin, setPin] = useState('');
   const [pidePin, setPidePin] = useState(false);
@@ -88,12 +90,12 @@ function PagarCodiContent({
   const handleEnviarPush = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!telefono || telefono.length !== 10) {
-      setErrorMsg('Ingresa tu número de celular a 10 dígitos.');
+      setErrorMsg(infoErrorPago('telefono'));
       return;
     }
 
     setLoading(true);
-    setErrorMsg('');
+    setErrorMsg(null);
     try {
       const res = await fetch('/api/pagos/codi-pn', {
         method: 'POST',
@@ -105,15 +107,15 @@ function PagarCodiContent({
         }),
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (json.pin) setPidePin(true);
-      if (!res.ok) throw new Error(json.error || 'Error al enviar CoDi');
+      if (!res.ok) throw new ErrorConAviso(infoDesdeRespuesta(json, res.status));
 
       setPnEnviado(true);
       setSegundosRestantes(360);
       setExpirado(false);
     } catch (err: any) {
-      setErrorMsg(err.message);
+      setErrorMsg(avisoDe(err));
     } finally {
       setLoading(false);
     }
@@ -122,7 +124,7 @@ function PagarCodiContent({
   // Generar Código QR
   const handleGenerarQr = async () => {
     setLoading(true);
-    setErrorMsg('');
+    setErrorMsg(null);
     try {
       const res = await fetch('/api/pagos/codi-qr', {
         method: 'POST',
@@ -133,15 +135,15 @@ function PagarCodiContent({
         }),
       });
 
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (json.pin) setPidePin(true);
-      if (!res.ok) throw new Error(json.error || 'Error al generar QR');
+      if (!res.ok) throw new ErrorConAviso(infoDesdeRespuesta(json, res.status));
 
       setQrData(json.data);
       setSegundosRestantes(600);
       setExpirado(false);
     } catch (err: any) {
-      setErrorMsg(err.message);
+      setErrorMsg(avisoDe(err));
     } finally {
       setLoading(false);
     }
@@ -150,7 +152,7 @@ function PagarCodiContent({
   // Switch de pestañas
   const handleSelectTab = (tab: 'PN' | 'QR') => {
     setMetodo(tab);
-    setErrorMsg('');
+    setErrorMsg(null);
     if (tab === 'QR' && !qrData && etapa && proyecto) {
       handleGenerarQr();
     }
@@ -174,7 +176,7 @@ function PagarCodiContent({
       // El polling o la redirección automática se activarán
       router.push(`/c/${token}/pagar/confirmado?etapaId=${etapa.id}`);
     } catch (err: any) {
-      setErrorMsg('Error en simulación: ' + err.message);
+      setErrorMsg(avisoDe(err));
       setLoading(false);
     }
   };
@@ -409,9 +411,11 @@ function PagarCodiContent({
         </section>
 
         {errorMsg && (
-          <div className="p-gutter-sm bg-error-container text-on-error-container rounded-md font-label text-label-sm">
-            {errorMsg}
-          </div>
+          <AvisoErrorPago
+            info={errorMsg}
+            onQr={metodo === 'PN' ? () => handleSelectTab('QR') : undefined}
+            onReintentar={() => (metodo === 'QR' ? handleGenerarQr() : setErrorMsg(null))}
+          />
         )}
 
         {/* Modo Demo de Respaldo para el Hackatón */}

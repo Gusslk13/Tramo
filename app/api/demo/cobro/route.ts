@@ -10,6 +10,7 @@ import {
 import { cobroRealPosible, MONTO_PRUEBA, ORIGEN_DEMO, rechazarSinPin, selloWebhook } from '@/lib/cobroSeguro';
 import { getServiceSupabase } from '@/lib/supabase';
 import { limitar } from '@/lib/limite';
+import { ErrorPeyTiempo, infoErrorPago, responderErrorPago } from '@/lib/erroresPago';
 
 /**
  * Cobro real de prueba del demo: siempre $1.00 MXN y siempre con PIN.
@@ -23,14 +24,14 @@ let ultimoCobro = 0;
 const conLimite = <T>(promesa: Promise<T>, ms: number) =>
   Promise.race([
     promesa,
-    new Promise<never>((_, rechazar) => setTimeout(() => rechazar(new Error('Pey no respondió a tiempo.')), ms)),
+    new Promise<never>((_, rechazar) => setTimeout(() => rechazar(new ErrorPeyTiempo()), ms)),
   ]);
 
-const sinPey = () =>
-  NextResponse.json(
-    { error: 'Pey no está configurado en este servidor (PAGOS_MODO=pey y PEY_API_KEY).' },
-    { status: 503 },
-  );
+const sinPey = () => {
+  console.error('[pagos] /api/demo/cobro: falta PAGOS_MODO=pey o PEY_API_KEY en el servidor.');
+  const info = infoErrorPago('no-disponible');
+  return NextResponse.json({ error: info.mensaje, ...info }, { status: 503 });
+};
 
 export async function POST(req: NextRequest) {
   const rechazo = rechazarSinPin(req);
@@ -48,7 +49,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Escribe un celular de 10 dígitos.' }, { status: 400 });
   }
   if (Date.now() - ultimoCobro < 15_000) {
-    return NextResponse.json({ error: 'Acabas de generar un cobro. Espera unos segundos.' }, { status: 429 });
+    const info = infoErrorPago('limite');
+    return NextResponse.json({ error: info.mensaje, ...info }, { status: 429 });
   }
   ultimoCobro = Date.now();
 
@@ -85,14 +87,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ qrId: r.id, referencia: r.id, numRef, qrImage, expira: 600 });
   } catch (error) {
     ultimoCobro = 0;
-    console.error('Error en /api/demo/cobro:', error);
     // El detalle de Pey queda en el registro del servidor; en pantalla, algo legible.
-    const texto = error instanceof Error ? error.message : '';
-    const codigo = texto.match(/: (\d{3}) -/)?.[1];
-    const detalle = texto.includes('a tiempo')
-      ? texto
-      : `Pey no pudo crear el cobro${codigo ? ` (error ${codigo})` : ''}.`;
-    return NextResponse.json({ error: detalle }, { status: 502 });
+    return responderErrorPago(error, `/api/demo/cobro ${accion}`);
   }
 }
 
@@ -146,7 +142,6 @@ export async function GET(req: NextRequest) {
       pagadoEn: tx.datePaid ? new Date(tx.datePaid * 1000).toISOString() : new Date().toISOString(),
     });
   } catch (error) {
-    console.error('Error consultando el cobro de prueba:', error);
-    return NextResponse.json({ error: 'Pey no respondió la consulta.' }, { status: 502 });
+    return responderErrorPago(error, '/api/demo/cobro consulta');
   }
 }

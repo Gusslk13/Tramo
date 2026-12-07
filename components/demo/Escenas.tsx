@@ -353,8 +353,21 @@ const recibo = {
   referencia: 'Simulada',
 };
 
-const horaDe = (iso: string) =>
-  new Date(iso).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });
+const ZONA = 'America/Mexico_City';
+const diaCdmx = (d: Date) => d.toLocaleDateString('en-CA', { timeZone: ZONA });
+
+/** Hora en la Ciudad de México: "Hoy, 17:42" o "6 dic, 17:42". */
+const horaDe = (iso: string) => {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  const hora = d.toLocaleTimeString('es-MX', { timeZone: ZONA, hour: '2-digit', minute: '2-digit', hour12: false });
+  if (diaCdmx(d) === diaCdmx(new Date())) return `Hoy, ${hora}`;
+  return `${d.toLocaleDateString('es-MX', { timeZone: ZONA, day: 'numeric', month: 'short' })}, ${hora}`;
+};
+
+/** La aceptación nunca puede quedar después del pago, aunque el reloj del navegador vaya adelantado. */
+const aceptadoAntesDePagar = (c: ControlCobro) =>
+  c.aceptadoEn && c.pagadoEn && new Date(c.aceptadoEn) > new Date(c.pagadoEn) ? c.pagadoEn : c.aceptadoEn;
 
 /** Comprobante del cobro de $1.00, con los identificadores que regresó Pey. */
 function reciboReal(c: ControlCobro) {
@@ -550,8 +563,11 @@ function QrPresentacion() {
 function hitosDe(cobro: ControlCobro) {
   if (!cobro.activo) return hitos;
   const pagado = cobro.estado === 'pagado';
+  const aceptado = aceptadoAntesDePagar(cobro);
   return hitos.map((h) =>
-    h.id === 'anticipo'
+    h.id === 'oferta'
+      ? { ...h, fecha: aceptado ? horaDe(aceptado) : undefined }
+      : h.id === 'anticipo'
       ? {
           ...h,
           descripcion: `Cobro real de prueba: ${mxnExacto(MONTO_REAL)}`,

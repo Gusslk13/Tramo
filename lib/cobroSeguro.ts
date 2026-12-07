@@ -6,6 +6,7 @@
  */
 import { createHash, createHmac, timingSafeEqual } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
+import { infoErrorPago } from './erroresPago';
 import { PAGOS_MODO } from '@/lib/pey';
 
 /** Solo con PAGOS_MODO=simulado, o sin definir en local. Cualquier otro valor cuenta como producción. */
@@ -55,7 +56,9 @@ export function rechazarSinPin(req: NextRequest): NextResponse | null {
 export function exigirPinSiEsReal(req: NextRequest) {
   if (enSimulacion()) return null;
   if (!process.env.PEY_API_KEY) {
-    return NextResponse.json({ error: 'Pey no está configurado en este servidor.' }, { status: 503 });
+    console.error('[pagos] Falta PEY_API_KEY con PAGOS_MODO=pey.');
+    const info = infoErrorPago('no-disponible');
+    return NextResponse.json({ error: info.mensaje, ...info }, { status: 503 });
   }
   return rechazarSinPin(req);
 }

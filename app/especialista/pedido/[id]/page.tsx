@@ -189,7 +189,7 @@ export default async function PedidoEspecialistaPage({
                   <div className="font-bold text-on-surface">{evt.titulo}</div>
                   <div className="text-on-surface-variant mt-0.5">{evt.descripcion}</div>
                   <div className="font-mono text-[10px] text-on-surface-variant mt-1">
-                    {new Date(evt.created_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    {new Date(evt.created_at).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                   </div>
                 </div>
               </div>

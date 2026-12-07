@@ -1,8 +1,19 @@
 import { Webhook } from 'standardwebhooks';
+import { ErrorPey, ErrorPeyTiempo } from './erroresPago';
 
 const PEY_API_BASE_URL = process.env.PEY_API_BASE_URL || 'https://api.pey.mx';
 const PEY_API_KEY = process.env.PEY_API_KEY || '';
 const PEY_WEBHOOK_SECRET = process.env.PEY_WEBHOOK_SECRET || '';
+
+/** Toda llamada a Pey tiene 20 s; si no contesta, es un ErrorPeyTiempo (no un cuelgue). */
+async function pedirPey(ruta: string, init: RequestInit) {
+  try {
+    return await fetch(`${PEY_API_BASE_URL}${ruta}`, { ...init, signal: AbortSignal.timeout(20_000) });
+  } catch (e) {
+    if (e instanceof DOMException && (e.name === 'TimeoutError' || e.name === 'AbortError')) throw new ErrorPeyTiempo(ruta);
+    throw e;
+  }
+}
 // Sin PAGOS_MODO: en local se simula; compilado para producción se exige el cobro real.
 export const PAGOS_MODO = (process.env.PAGOS_MODO || (process.env.NODE_ENV === 'production' ? 'pey' : 'simulado')) as 'pey' | 'simulado';
 
@@ -73,7 +84,7 @@ export async function crearCobroPushNotification(params: CreatePushNotificationP
     };
   }
 
-  const response = await fetch(`${PEY_API_BASE_URL}/codi/pn`, {
+  const response = await pedirPey(`/codi/pn`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -91,7 +102,7 @@ export async function crearCobroPushNotification(params: CreatePushNotificationP
 
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({}));
-    throw new Error(`Error en Pey API /codi/pn: ${response.status} - ${JSON.stringify(errorBody)}`);
+    throw new ErrorPey(`/codi/pn`, response.status, errorBody);
   }
 
   return await response.json();
@@ -119,7 +130,7 @@ export async function crearCobroQr(params: CreateQrParams) {
     };
   }
 
-  const response = await fetch(`${PEY_API_BASE_URL}/codi/qr`, {
+  const response = await pedirPey(`/codi/qr`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -137,7 +148,7 @@ export async function crearCobroQr(params: CreateQrParams) {
 
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({}));
-    throw new Error(`Error en Pey API /codi/qr: ${response.status} - ${JSON.stringify(errorBody)}`);
+    throw new ErrorPey(`/codi/qr`, response.status, errorBody);
   }
 
   return await response.json();
@@ -157,7 +168,7 @@ export async function consultarTransaccionPey(transactionId: string): Promise<Pe
     };
   }
 
-  const response = await fetch(`${PEY_API_BASE_URL}/transaction/${transactionId}`, {
+  const response = await pedirPey(`/transaction/${transactionId}`, {
     method: 'GET',
     cache: 'no-store',
     headers: {
@@ -167,7 +178,7 @@ export async function consultarTransaccionPey(transactionId: string): Promise<Pe
 
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({}));
-    throw new Error(`Error en Pey API /transaction/${transactionId}: ${response.status} - ${JSON.stringify(errorBody)}`);
+    throw new ErrorPey(`/transaction/${transactionId}`, response.status, errorBody);
   }
 
   return await response.json();
@@ -181,7 +192,7 @@ export async function consultarTransaccionesQrPey(qrId: string): Promise<{ items
     return { items: [] };
   }
 
-  const response = await fetch(`${PEY_API_BASE_URL}/transaction/codi/qr/${qrId}`, {
+  const response = await pedirPey(`/transaction/codi/qr/${qrId}`, {
     method: 'GET',
     cache: 'no-store',
     headers: {
@@ -191,7 +202,7 @@ export async function consultarTransaccionesQrPey(qrId: string): Promise<{ items
 
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({}));
-    throw new Error(`Error en Pey API /transaction/codi/qr/${qrId}: ${response.status} - ${JSON.stringify(errorBody)}`);
+    throw new ErrorPey(`/transaction/codi/qr/${qrId}`, response.status, errorBody);
   }
 
   return await response.json();

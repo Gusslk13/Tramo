@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
         etapa_id: etapaId,
         tipo_evento: 'avance_aprobado',
         titulo: `Avance aprobado por el cliente (Etapa ${etapa?.numero})`,
-        descripcion: `El cliente confirmó la entrega satisfactoria de lo acordado el ${new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}. Procediendo al cobro con CoDi por $${Number(etapa?.monto).toLocaleString('es-MX')} MXN.`,
+        descripcion: `El cliente confirmó la entrega satisfactoria de lo acordado el ${new Date().toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}. Procediendo al cobro con CoDi por $${Number(etapa?.monto).toLocaleString('es-MX')} MXN.`,
         autor: 'cliente',
       });
 

@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Loader2, QrCode, Smartphone } from 'lucide-react';
+import { Info, Loader2, QrCode, Smartphone } from 'lucide-react';
+import { AvisoErrorPago } from '@/components/pagos/AvisoErrorPago';
+import { infoErrorPago } from '@/lib/erroresPago';
 import { Button, cn } from '@/components/ui';
 import type { MetodoCodi } from '@/lib/types';
 import { mxnExacto } from '@/lib/format';
@@ -10,9 +12,13 @@ import { MONTO_REAL, type ControlCobro } from './useCobroReal';
 const campo =
   'min-h-[44px] w-full min-w-0 rounded-xl border border-line-strong bg-white px-3 text-[16px] text-ink focus:border-cobalt focus:outline-none focus:ring-4 focus:ring-cobalt/15';
 
+/** Etiqueta informativa, no un botón: fondo suave, ícono y texto pequeño. */
 export const AvisoReal = () => (
-  <p className="rounded-xl bg-ink px-3 py-2 text-center text-label-lg text-white">
-    Cobro real de prueba: <span className="num">{mxnExacto(MONTO_REAL)}</span>
+  <p className="flex items-center gap-2 rounded-lg bg-cobalt-50 px-3 py-1.5 text-body-sm text-ink-soft">
+    <Info className="h-4 w-4 flex-none text-cobalt" strokeWidth={1.75} aria-hidden />
+    <span>
+      Cobro real de prueba: <span className="num font-medium text-ink">{mxnExacto(MONTO_REAL)}</span>
+    </span>
   </p>
 );
 
@@ -109,7 +115,16 @@ export function PanelCobroReal({ cobro, simular }: { cobro: ControlCobro; simula
         Se cobra a quien lo autorice y llega a la cuenta ligada a Pey. En la historia, el anticipo es de $4,000.
       </p>
 
-      {cobro.estado === 'listo' && (
+      {cobro.estado === 'fallo' && (
+        <AvisoErrorPago
+          info={cobro.aviso ?? infoErrorPago('otro')}
+          onQr={cobro.metodo === 'push' ? () => cobro.cobrar('qr', '') : undefined}
+          onReintentar={cobro.reintentar}
+        />
+      )}
+
+      {/* Si el aviso no trae botón (número mal escrito, PIN), el formulario sigue a la mano. */}
+      {(cobro.estado === 'listo' || (cobro.estado === 'fallo' && !cobro.aviso?.accion)) && (
         <form onSubmit={enviar} className="grid grid-cols-[minmax(0,1fr)] gap-3">
           <div role="group" aria-label="Forma de pago" className="grid grid-cols-2 gap-1 rounded-xl bg-canvas p-1">
             {(
@@ -172,18 +187,7 @@ export function PanelCobroReal({ cobro, simular }: { cobro: ControlCobro; simula
             <p className="num text-body-sm text-ink-soft [overflow-wrap:anywhere]">Referencia CoDi: {cobro.referencia}</p>
           )}
           <p className="text-body-sm text-ink-soft">Se marca como pagado solo cuando Pey lo confirma.</p>
-          {cobro.error && <p className="text-body-sm text-estado-cancelado">{cobro.error} Se sigue intentando.</p>}
-        </div>
-      )}
-
-      {cobro.estado === 'fallo' && (
-        <div className="grid gap-2">
-          <p role="alert" className="rounded-xl bg-estado-cancelado-bg p-3 text-body-md text-estado-cancelado [overflow-wrap:anywhere]">
-            {cobro.error}
-          </p>
-          <Button variante="secundario" bloque onClick={cobro.reintentar}>
-            Intentar otra vez
-          </Button>
+          {cobro.error && <p className="text-body-sm text-ink-soft">{cobro.error} Se sigue intentando.</p>}
         </div>
       )}
 

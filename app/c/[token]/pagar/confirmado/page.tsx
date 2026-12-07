@@ -77,7 +77,7 @@ export default async function PagoConfirmadoPage({
             <div className="flex justify-between text-on-surface-variant">
               <span>Fecha y hora:</span>
               <span className="font-mono text-on-surface">
-                {new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+                {new Date().toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
               </span>
             </div>
           </div>

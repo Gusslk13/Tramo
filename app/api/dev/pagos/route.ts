@@ -9,6 +9,7 @@ import {
 } from '@/lib/pey';
 import { exigirPinSiEsReal, rechazarSinPin } from '@/lib/cobroSeguro';
 import { limitar } from '@/lib/limite';
+import { responderErrorPago } from '@/lib/erroresPago';
 import { getServiceSupabase } from '@/lib/supabase';
 import { consultarPagoEnPey, marcarPagoGuardado, ORIGEN_DEV } from '@/lib/pagosDb';
 
@@ -202,8 +203,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ error: 'tipo debe ser PN o QR' }, { status: 400 });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Error en prueba de pago';
-    console.error('Error en /api/dev/pagos:', error);
-    return NextResponse.json({ error: message }, { status: 500 });
+    return responderErrorPago(error, '/api/dev/pagos');
   }
 }

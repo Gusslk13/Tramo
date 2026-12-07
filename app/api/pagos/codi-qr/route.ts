@@ -3,6 +3,7 @@ import { getServiceSupabase } from '@/lib/supabase';
 import { crearCobroQr, generarNumRef, formatearConcepto } from '@/lib/pey';
 import { exigirPinSiEsReal } from '@/lib/cobroSeguro';
 import { limitar } from '@/lib/limite';
+import { responderErrorPago } from '@/lib/erroresPago';
 import QRCode from 'qrcode';
 
 export async function POST(req: NextRequest) {
@@ -86,8 +87,7 @@ export async function POST(req: NextRequest) {
         qrImage: qrImageDataUrl,
       },
     });
-  } catch (error: any) {
-    console.error('Error en /api/pagos/codi-qr:', error);
-    return NextResponse.json({ error: error.message || 'Error al generar código QR CoDi' }, { status: 500 });
+  } catch (error: unknown) {
+    return responderErrorPago(error, '/api/pagos/codi-qr');
   }
 }

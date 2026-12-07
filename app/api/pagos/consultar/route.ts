@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServiceSupabase } from '@/lib/supabase';
 import { exigirPinSiEsReal } from '@/lib/cobroSeguro';
 import { limitar } from '@/lib/limite';
+import { responderErrorPago } from '@/lib/erroresPago';
 import { consultarTransaccionPey, consultarTransaccionesQrPey } from '@/lib/pey';
 import { consultarPagoEnPey, marcarPagoGuardado, registrarPagoEtapa } from '@/lib/pagosDb';
 
@@ -102,8 +103,8 @@ export async function GET(req: NextRequest) {
 
     return responder({ status: 'PENDING' });
   } catch (error: unknown) {
-    const message = error instanceof Error ? error.message : 'Error consultando pago';
-    console.error('Error en /api/pagos/consultar:', error);
-    return responder({ error: message }, 500);
+    const r = responderErrorPago(error, '/api/pagos/consultar');
+    r.headers.set('Cache-Control', 'no-store');
+    return r;
   }
 }

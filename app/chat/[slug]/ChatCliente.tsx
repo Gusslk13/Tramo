@@ -9,7 +9,7 @@ import type { MensajeChat, MetodoCodi } from '@/lib/types';
 import { conversacionCliente } from '@/mocks/chat';
 import { reciboEjemplo } from '@/mocks/pedido';
 
-const horaAhora = () => new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', hour12: false });
+const horaAhora = () => new Date().toLocaleTimeString('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false });
 
 /**
  * Chat con un especialista. Los mensajes y el pago son de demostración:

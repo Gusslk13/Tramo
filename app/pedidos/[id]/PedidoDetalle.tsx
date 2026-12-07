@@ -52,7 +52,7 @@ export function PedidoDetalle({ pedido }: { pedido: PedidoCliente }) {
     setRecibos((rs) => [
       {
         folio: `TR-DEMO-${rs.length + 1}`,
-        fecha: new Date().toLocaleString('es-MX', { dateStyle: 'medium', timeStyle: 'short' }),
+        fecha: new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' }),
         etapa: etapaPorRevisar.nombre,
         concepto: pedido.titulo,
         monto: etapaPorRevisar.monto,

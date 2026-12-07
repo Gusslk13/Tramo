@@ -3,6 +3,7 @@ import { getServiceSupabase } from '@/lib/supabase';
 import { crearCobroPushNotification, generarNumRef, formatearConcepto } from '@/lib/pey';
 import { exigirPinSiEsReal } from '@/lib/cobroSeguro';
 import { limitar } from '@/lib/limite';
+import { responderErrorPago } from '@/lib/erroresPago';
 
 export async function POST(req: NextRequest) {
   const rechazo = limitar(req, 'cobro', 5) ?? exigirPinSiEsReal(req);
@@ -75,8 +76,7 @@ export async function POST(req: NextRequest) {
       data: peyResponse,
       mensaje: `Notificación CoDi enviada a tu celular ${cleanPhone}. Abre tu app bancaria para autorizar.`,
     });
-  } catch (error: any) {
-    console.error('Error en /api/pagos/codi-pn:', error);
-    return NextResponse.json({ error: error.message || 'Error al generar cobro CoDi Push' }, { status: 500 });
+  } catch (error: unknown) {
+    return responderErrorPago(error, '/api/pagos/codi-pn');
   }
 }

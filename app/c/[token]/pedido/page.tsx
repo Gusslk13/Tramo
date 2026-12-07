@@ -183,7 +183,7 @@ export default async function PaginaPedidoClientePage({
                       {evt.descripcion}
                     </p>
                     <span className="font-mono text-[10px] text-on-surface-variant mt-1">
-                      {new Date(evt.created_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {evt.autor === 'cliente' ? 'Cliente' : evt.autor === 'especialista' ? 'Especialista' : 'Sistema CoDi'}
+                      {new Date(evt.created_at).toLocaleDateString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · {evt.autor === 'cliente' ? 'Cliente' : evt.autor === 'especialista' ? 'Especialista' : 'Sistema CoDi'}
                     </span>
                   </div>
                 </div>

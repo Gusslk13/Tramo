@@ -1,4 +1,6 @@
 'use client';
+import { AvisoErrorPago } from '@/components/pagos/AvisoErrorPago';
+import { avisoDe, ErrorConAviso, infoDesdeRespuesta, type InfoErrorPago } from '@/lib/erroresPago';
 
 import React, { useCallback, useEffect, useState } from 'react';
 
@@ -28,7 +30,8 @@ export default function DevPagosPage() {
   const [phone, setPhone] = useState('');
   const [pin, setPin] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState<InfoErrorPago | null>(null);
+  const [ultimoTipo, setUltimoTipo] = useState<'PN' | 'QR'>('QR');
 
   const [pnResult, setPnResult] = useState<{ transactionId?: string; codiId?: string } | null>(null);
   const [qrResult, setQrResult] = useState<{ id?: string; qrString?: string; qrImage?: string } | null>(null);
@@ -53,7 +56,7 @@ export default function DevPagosPage() {
     fetch('/api/dev/pagos')
       .then((r) => r.json())
       .then(setEnvStatus)
-      .catch((e) => setError(String(e)));
+      .catch((e) => setError(avisoDe(e)));
   }, []);
 
   // Polling de estado cada 2.5s cuando hay un cobro pendiente
@@ -97,7 +100,8 @@ export default function DevPagosPage() {
 
   const handleTestPush = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError(null);
+    setUltimoTipo('PN');
     setQrResult(null);
     setLoading(true);
     try {
@@ -111,20 +115,21 @@ export default function DevPagosPage() {
           concept: 'Prueba Tramo $0.01',
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Error al enviar Push');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new ErrorConAviso(infoDesdeRespuesta(json, res.status));
       setPnResult(json.data);
       setTxStatus('PENDING');
       cargarCobros();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error');
+      setError(avisoDe(err));
     } finally {
       setLoading(false);
     }
   };
 
   const handleTestQr = async () => {
-    setError('');
+    setError(null);
+    setUltimoTipo('QR');
     setPnResult(null);
     setLoading(true);
     try {
@@ -137,13 +142,13 @@ export default function DevPagosPage() {
           concept: 'Prueba QR Tramo $0.01',
         }),
       });
-      const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Error al generar QR');
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new ErrorConAviso(infoDesdeRespuesta(json, res.status));
       setQrResult(json.data);
       setTxStatus('PENDING');
       cargarCobros();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Error');
+      setError(avisoDe(err));
     } finally {
       setLoading(false);
     }
@@ -302,9 +307,11 @@ export default function DevPagosPage() {
       )}
 
       {error && (
-        <div className="p-3 rounded-lg bg-error-container text-on-error-container text-xs">
-          {error}
-        </div>
+        <AvisoErrorPago
+          info={error}
+          onQr={ultimoTipo === 'PN' ? () => handleTestQr() : undefined}
+          onReintentar={() => (ultimoTipo === 'QR' ? handleTestQr() : setError(null))}
+        />
       )}
     </div>
   );

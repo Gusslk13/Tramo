@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { MetodoCodi } from '@/lib/types';
+import { avisoDe, ErrorConAviso, infoDesdeRespuesta, infoErrorPago, type InfoErrorPago } from '@/lib/erroresPago';
 
 export const MONTO_REAL = 1;
 /** Pasado este tiempo sin respuesta se ofrece seguir en simulación. */
@@ -12,6 +13,8 @@ export interface CobroReal {
   activo: boolean;
   estado: 'listo' | 'creando' | 'esperando' | 'pagado' | 'fallo';
   error: string;
+  /** Aviso ya traducido para la tarjeta de error. */
+  aviso: InfoErrorPago | null;
   /** Ya pasaron 30 segundos sin confirmación. */
   lento: boolean;
   metodo: MetodoCodi;
@@ -23,6 +26,8 @@ export interface CobroReal {
   celular: string;
   expiraEn: number;
   pagadoEn: string;
+  /** Momento en que se aceptó la oferta: justo antes de pedir el cobro. */
+  aceptadoEn: string;
   via: string;
 }
 
@@ -30,6 +35,7 @@ const APAGADO: CobroReal = {
   activo: false,
   estado: 'listo',
   error: '',
+  aviso: null,
   lento: false,
   metodo: 'push',
   referencia: '',
@@ -40,6 +46,7 @@ const APAGADO: CobroReal = {
   celular: '',
   expiraEn: 0,
   pagadoEn: '',
+  aceptadoEn: '',
   via: '',
 };
 
@@ -52,18 +59,11 @@ async function llamar(url: string, pin: string, cuerpo?: object) {
     signal: AbortSignal.timeout(ESPERA_MS),
   });
   const json = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(json.error || `El servidor respondió ${r.status}.`);
+  if (!r.ok) throw new ErrorConAviso(infoDesdeRespuesta(json, r.status));
   return json;
 }
 
-const mensaje = (e: unknown) =>
-  e instanceof DOMException
-    ? 'No hubo respuesta en 30 segundos.'
-    : e instanceof TypeError
-      ? 'No hay conexión con el servidor.'
-      : e instanceof Error
-        ? e.message
-        : 'Error de conexión.';
+const mensaje = (e: unknown) => avisoDe(e).mensaje;
 
 /**
  * El cobro de $1.00 vive aquí, fuera de las escenas: se puede cambiar de escena
@@ -85,7 +85,7 @@ export function useCobroReal() {
 
   const cobrar = useCallback(
     async (metodo: MetodoCodi, celular: string) => {
-      setCobro({ ...APAGADO, activo: true, estado: 'creando', metodo, celular });
+      setCobro({ ...APAGADO, activo: true, estado: 'creando', metodo, celular, aceptadoEn: new Date().toISOString() });
       try {
         const r = await llamar('/api/demo/cobro', pin, { accion: metodo === 'push' ? 'PN' : 'QR', telefono: celular });
         // Si mientras tanto se pasó a simulación, la respuesta ya no aplica.
@@ -104,7 +104,8 @@ export function useCobroReal() {
               },
         );
       } catch (e) {
-        setCobro((c) => (c.estado !== 'creando' ? c : { ...c, estado: 'fallo', error: mensaje(e) }));
+        const aviso = avisoDe(e);
+        setCobro((c) => (c.estado !== 'creando' ? c : { ...c, estado: 'fallo', error: aviso.mensaje, aviso }));
       }
     },
     [pin],
@@ -138,7 +139,8 @@ export function useCobroReal() {
         setCobro((c) => ({ ...c, error: mensaje(e) }));
       }
       if (Date.now() > expiraEn) {
-        setCobro((c) => ({ ...c, estado: 'fallo', error: 'El cobro venció sin confirmación.' }));
+        const aviso = infoErrorPago('expirado');
+        setCobro((c) => ({ ...c, estado: 'fallo', error: aviso.mensaje, aviso }));
         return;
       }
       espera = setTimeout(consultar, 3000);
