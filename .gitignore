@@ -32,3 +32,8 @@ next-env.d.ts
 # Herramientas locales y archivos comprimidos
 .claude/
 *.zip
+
+# Service worker generado por Serwist en el build
+public/sw.js
+public/sw.js.map
+public/swe-worker*.js

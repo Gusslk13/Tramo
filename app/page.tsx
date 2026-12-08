@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { BotonInstalar } from '@/components/pwa/BotonInstalar';
 import {
   ArrowRight,
   Check,
@@ -49,21 +50,25 @@ export default async function LandingPage() {
 
   return (
     <div className="min-h-dvh bg-white text-ink">
-      <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-white/95 pt-[env(safe-area-inset-top)] backdrop-blur">
         <div className="mx-auto flex h-16 max-w-pagina items-center justify-between gap-2 px-4 sm:gap-4 sm:px-8">
           <Link href="/" aria-label="Tramo, inicio" className="inline-flex min-h-[44px] items-center">
             <Logo />
           </Link>
-          <nav aria-label="Secciones" className="hidden gap-5 text-label-lg text-ink-soft lg:flex xl:gap-8">
+          <nav aria-label="Secciones" className="solo-navegador hidden gap-5 text-label-lg text-ink-soft lg:flex xl:gap-8">
             <a href="#clientes" className="hover:text-ink">Para clientes</a>
             <a href="#especialista" className="hover:text-ink">Para especialistas</a>
             <a href="#calculadora" className="hover:text-ink">Calculadora</a>
             <a href="#codi" className="hover:text-ink">CoDi y Pey</a>
             <a href="#preguntas" className="hover:text-ink">Preguntas</a>
           </nav>
+          <div className="flex items-center gap-2">
+          <BotonInstalar variante="icono" className="solo-navegador sm:hidden" />
+          <BotonInstalar className="solo-navegador hidden sm:inline-flex" />
           <Link href="/demo" className={`${boton} min-h-[44px] whitespace-nowrap bg-ink px-3 text-white min-[380px]:px-4 hover:bg-cobalt max-[339px]:!px-2 max-[339px]:!text-[13px]`}>
             Probar el demo
           </Link>
+          </div>
         </div>
       </header>
 

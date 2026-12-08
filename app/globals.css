@@ -143,3 +143,37 @@
 /* Landing: punto del dinero que viaja */
 @keyframes viaje { from { left: 0; } to { left: calc(100% - 1rem); } }
 .viaje-punto { animation: viaje 2.8s var(--ease-fuerte) infinite; }
+
+/* ---------- App instalada (PWA) ---------- */
+
+/* Sin zoom accidental por doble toque en controles; el pellizco para ampliar sigue funcionando. */
+a,
+button,
+input,
+label,
+select,
+summary,
+textarea,
+[role='button'],
+[role='switch'],
+[role='tab'] {
+  touch-action: manipulation;
+}
+
+/* Instalada, sin rebote al jalar la página ni "jalar para recargar". */
+@media (display-mode: standalone) {
+  html,
+  body {
+    overscroll-behavior-y: none;
+  }
+}
+
+/* Lo que sobra cuando corre como app: marketing del encabezado y el botón "Instalar app". */
+@media (display-mode: standalone) {
+  .solo-navegador {
+    display: none !important;
+  }
+}
+html.pwa-instalada .solo-navegador {
+  display: none !important;
+}

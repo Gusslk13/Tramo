@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
 import './globals.css';
 import { AppShell } from '@/components/AppShell';
+import { ActualizacionPwa } from '@/components/pwa/ActualizacionPwa';
 
 // Una sola familia: ancha y pesada en títulos (aire de rótulo), normal en el texto.
 const archivo = Archivo({
@@ -11,7 +12,42 @@ const archivo = Archivo({
   display: 'swap',
 });
 
+/** Pantallas de inicio de iPhone: [archivo, ancho y alto en puntos, densidad]. */
+const SPLASH: [string, number, number, number][] = [
+  ['1320x2868', 440, 956, 3],
+  ['1206x2622', 402, 874, 3],
+  ['1290x2796', 430, 932, 3],
+  ['1179x2556', 393, 852, 3],
+  ['1284x2778', 428, 926, 3],
+  ['1170x2532', 390, 844, 3],
+  ['1080x2340', 360, 780, 3],
+  ['1242x2688', 414, 896, 3],
+  ['1125x2436', 375, 812, 3],
+  ['828x1792', 414, 896, 2],
+  ['750x1334', 375, 667, 2],
+  ['640x1136', 320, 568, 2],
+];
+
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://tramo-ten.vercel.app'),
+  applicationName: 'Tramo',
+  icons: {
+    icon: [
+      { url: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    apple: [{ url: '/icons/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+  },
+  appleWebApp: {
+    capable: true,
+    title: 'Tramo',
+    statusBarStyle: 'default',
+    startupImage: SPLASH.map(([archivo, w, h, d]) => ({
+      url: `/splash/splash-${archivo}.png`,
+      media: `(device-width: ${w}px) and (device-height: ${h}px) and (-webkit-device-pixel-ratio: ${d}) and (orientation: portrait)`,
+    })),
+  },
+  formatDetection: { telephone: false },
+  other: { 'mobile-web-app-capable': 'yes' },
   title: 'Tramo — Contrata especialistas y paga conforme avanza el trabajo',
   description:
     'Encuentra especialistas de oficios y págales por etapas con CoDi vía Pey. Los especialistas cobran cada avance sin comisión.',
@@ -21,7 +57,12 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#FFFFFF',
+  // Tramo no tiene modo oscuro: el mismo blanco del fondo (canvas) en ambos esquemas.
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#FFFFFF' },
+    { media: '(prefers-color-scheme: dark)', color: '#FFFFFF' },
+  ],
+  colorScheme: 'light',
 };
 
 export default function RootLayout({
@@ -46,6 +87,7 @@ export default function RootLayout({
         <div id="contenido" tabIndex={-1} className="outline-none">
           <AppShell>{children}</AppShell>
         </div>
+        <ActualizacionPwa />
       </body>
     </html>
   );
