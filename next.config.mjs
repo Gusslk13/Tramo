@@ -31,14 +31,7 @@ const nextConfig = {
       { source: '/demo/:version(nuevo|activo)', destination: '/demo', permanent: false },
     ];
   },
-  images: {
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: '**',
-      },
-    ],
-  },
+  // Tramo no usa next/image: sin dominios remotos, el optimizador no descarga nada de fuera.
 };
 
 export default withSerwist(nextConfig);
