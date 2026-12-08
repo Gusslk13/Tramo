@@ -103,6 +103,10 @@
   direction: ltr;
   vertical-align: middle;
 }
+/* Mientras carga la fuente de íconos no se ve el nombre del ícono como texto. */
+html:not(.iconos-listos) .material-symbols-outlined {
+  color: transparent;
+}
 
 /* Inspiración rótulo pintado a mano: trazo firme y sombra plana */
 .rotulo-shadow {

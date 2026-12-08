@@ -12,6 +12,14 @@ const archivo = Archivo({
   display: 'swap',
 });
 
+const ICONOS =
+  'https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block';
+const CARGAR_ICONOS = `(function(){var d=document,h=d.documentElement,l=d.createElement('link');
+function listo(){h.classList.add('iconos-listos')}
+l.rel='stylesheet';l.href=${JSON.stringify(ICONOS)};
+l.onload=function(){d.fonts&&d.fonts.load?d.fonts.load('24px "Material Symbols Outlined"').then(listo,listo):listo()};
+l.onerror=listo;setTimeout(listo,4000);d.head.appendChild(l)})()`;
+
 /** Pantallas de inicio de iPhone: [archivo, ancho y alto en puntos, densidad]. */
 const SPLASH: [string, number, number, number][] = [
   ['1320x2868', 440, 956, 3],
@@ -71,14 +79,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es-MX" className={`scroll-smooth ${archivo.variable}`}>
+    <html lang="es-MX" className={`scroll-smooth ${archivo.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link 
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" 
-          rel="stylesheet" 
-        />
+        {/* Íconos sin bloquear el primer pintado: la hoja se agrega al vuelo y los
+            íconos quedan invisibles hasta que llega su fuente. */}
+        <link rel="preload" as="style" href={ICONOS} />
+        <script dangerouslySetInnerHTML={{ __html: CARGAR_ICONOS }} />
+        <noscript>
+          <link rel="stylesheet" href={ICONOS} />
+        </noscript>
       </head>
       <body className="bg-canvas min-h-dvh text-ink antialiased font-body">
         <a href="#contenido" className="salto-contenido">
