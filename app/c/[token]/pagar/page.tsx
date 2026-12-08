@@ -3,7 +3,7 @@ import { AvisoErrorPago } from '@/components/pagos/AvisoErrorPago';
 import { avisoDe, ErrorConAviso, infoDesdeRespuesta, infoErrorPago, type InfoErrorPago } from '@/lib/erroresPago';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import { HeaderBarragan } from '@/components/HeaderBarragan';
 
 function PagarCodiContent({
@@ -449,7 +449,9 @@ function PagarCodiContent({
   );
 }
 
-export default function PagarCodiPage(props: { params: { token: string } }) {
+export default function PagarCodiPage() {
+  const { token } = useParams<{ token: string }>();
+  const props = { params: { token } };
   return (
     <Suspense fallback={<div className="p-8 text-center font-label text-on-surface-variant">Cargando opciones de cobro CoDi…</div>}>
       <PagarCodiContent {...props} />

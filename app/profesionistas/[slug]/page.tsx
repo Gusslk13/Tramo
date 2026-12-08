@@ -17,8 +17,9 @@ import { mxn, plural } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
-export default async function PerfilPage({ params }: { params: { slug: string } }) {
-  const p = await getProfesionista(params.slug);
+export default async function PerfilPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const p = await getProfesionista(slug);
   if (!p) notFound();
 
   const susServicios = (await getServicios()).filter((s) => s.profesionista_id === p.id);

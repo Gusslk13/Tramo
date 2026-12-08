@@ -12,9 +12,9 @@ export const revalidate = 0;
 export default async function PaginaPedidoClientePage({
   params,
 }: {
-  params: { token: string };
+  params: Promise<{ token: string }>;
 }) {
-  const { token } = params;
+  const { token } = await params;
 
   const supabase = getServiceSupabase();
   const { data } = await supabase

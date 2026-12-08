@@ -7,8 +7,9 @@ import { ContratarServicio } from './ContratarServicio';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ServicioPage({ params }: { params: { id: string } }) {
-  const servicio = await getServicio(params.id);
+export default async function ServicioPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const servicio = await getServicio(id);
   if (!servicio) notFound();
   const pro = (await getProfesionistas()).find((p) => p.id === servicio.profesionista_id);
   if (!pro) notFound();

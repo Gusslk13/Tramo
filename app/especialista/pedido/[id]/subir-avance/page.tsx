@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import { HeaderBarragan } from '@/components/HeaderBarragan';
 import { BottomNav } from '@/components/BottomNav';
 
@@ -223,7 +223,9 @@ function SubirAvanceContent({
   );
 }
 
-export default function SubirAvancePage(props: { params: { id: string } }) {
+export default function SubirAvancePage() {
+  const { id } = useParams<{ id: string }>();
+  const props = { params: { id } };
   return (
     <Suspense fallback={<div className="p-8 text-center font-label text-on-surface-variant">Cargando subida de avance…</div>}>
       <SubirAvanceContent {...props} />

@@ -7,8 +7,9 @@ import { FormularioVisita } from './FormularioVisita';
 
 export const dynamic = 'force-dynamic';
 
-export default async function VisitaPage({ params }: { params: { slug: string } }) {
-  const pro = await getProfesionista(params.slug);
+export default async function VisitaPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const pro = await getProfesionista(slug);
   if (!pro) notFound();
   const visita = (await getServicios()).find((s) => s.profesionista_id === pro.id && s.modalidad === 'visita');
 

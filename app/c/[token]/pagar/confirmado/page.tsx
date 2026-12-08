@@ -10,11 +10,11 @@ export default async function PagoConfirmadoPage({
   params,
   searchParams,
 }: {
-  params: { token: string };
-  searchParams: { etapaId?: string };
+  params: Promise<{ token: string }>;
+  searchParams: Promise<{ etapaId?: string }>;
 }) {
-  const { token } = params;
-  const etapaId = searchParams.etapaId;
+  const { token } = await params;
+  const { etapaId } = await searchParams;
 
   const supabase = getServiceSupabase();
   const { data } = await supabase

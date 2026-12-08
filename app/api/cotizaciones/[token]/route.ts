@@ -23,11 +23,11 @@ const COLUMNAS_PROYECTO_PUBLICO = [
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { token: string } }
+  { params }: { params: Promise<{ token: string }> }
 ) {
   try {
     const supabase = getServiceSupabase();
-    const { token } = params;
+    const { token } = await params;
 
     const { data, error } = await supabase
       .from('proyectos')

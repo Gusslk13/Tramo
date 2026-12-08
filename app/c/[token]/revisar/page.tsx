@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams, useParams } from 'next/navigation';
 import { HeaderBarragan } from '@/components/HeaderBarragan';
 import type { Avance, Etapa, Proyecto } from '@/lib/types';
 import { mxn } from '@/lib/format';
@@ -396,7 +396,9 @@ function RevisarAvanceContent({
   );
 }
 
-export default function RevisarAvanceClientePage(props: { params: { token: string } }) {
+export default function RevisarAvanceClientePage() {
+  const { token } = useParams<{ token: string }>();
+  const props = { params: { token } };
   return (
     <Suspense
       fallback={
