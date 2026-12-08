@@ -103,7 +103,7 @@ export function PantallaMomento({ paso }: { paso: number }) {
         </div>
       )}
       {paso === 2 && (
-        <div className="grid grid-cols-3 gap-2" aria-label="Fotos del avance">
+        <div className="grid grid-cols-3 gap-2" role="group" aria-label="Fotos del avance">
           {['bg-cobalt', 'bg-cobalt-700', 'bg-cobalt-400'].map((c) => (
             <span key={c} className={`grid aspect-square place-items-center rounded-lg ${c} text-white`}>
               <Camera className="h-5 w-5" strokeWidth={1.5} aria-hidden />

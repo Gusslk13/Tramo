@@ -28,7 +28,6 @@ export function ProfessionalCard({
       <Link
         href={`/profesionistas/${p.slug}`}
         className="flex flex-col outline-offset-[-3px]"
-        aria-label={`Ver perfil de ${p.nombre_negocio}`}
       >
         <div className="grid h-28 grid-cols-3 gap-px bg-line" aria-hidden>
           {p.portafolio.slice(0, 3).map((t, i) => (

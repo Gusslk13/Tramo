@@ -76,7 +76,7 @@ export default async function LandingPage() {
         {/* Hero: habla a clientes y especialistas */}
         <section className="mx-auto grid max-w-pagina items-center gap-10 px-5 py-10 sm:px-8 lg:min-h-[calc(100dvh-4rem)] lg:grid-cols-[1.1fr_1fr] lg:py-8">
           <div>
-            <h1 className="animate-entra font-display text-[clamp(32px,3.4vw,48px)] font-black leading-[1.04] tracking-[-0.02em] text-ink">
+            <h1 className="font-display text-[clamp(32px,3.4vw,48px)] font-black leading-[1.04] tracking-[-0.02em] text-ink">
               Contrata especialistas y págales <span className="text-cobalt">conforme avanza el trabajo</span>
             </h1>
             <p className="mt-6 max-w-[50ch] animate-entra text-[19px] leading-relaxed text-ink-soft [animation-delay:90ms]">
@@ -90,7 +90,7 @@ export default async function LandingPage() {
                   key={n}
                   className={`flex items-center gap-3 rounded-xl p-3 sm:block sm:p-4 ${['bg-cobalt text-white', 'bg-cobalt-100 text-cobalt-900', 'bg-acento text-white'][k]}`}
                 >
-                  <span className="block w-14 flex-none text-label-sm opacity-80 sm:w-auto">Pago {n}</span>
+                  <span className="block w-14 flex-none text-label-sm sm:w-auto">Pago {n}</span>
                   <span className="block font-display text-[19px] font-extrabold sm:text-[21px]">{nombre}</span>
                   <span className="ml-auto block text-right text-label-sm font-normal sm:ml-0 sm:text-left">{cuando}</span>
                 </li>
