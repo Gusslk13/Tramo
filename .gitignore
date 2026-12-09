@@ -37,3 +37,11 @@ next-env.d.ts
 public/sw.js
 public/sw.js.map
 public/swe-worker*.js
+
+# Video de entrega: clips, cortes y voces (no se suben)
+video/tomas/
+video/tomas-gustavo/
+video/voz/
+video/salida/
+video/tmp/
+video/node_modules/
