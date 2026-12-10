@@ -250,7 +250,7 @@ def main():
     # Subtítulos quemados: letra grande y fondo semitransparente.
     srt(guion['bloques'], os.path.join(TMP, 'subtitulos.srt'))
     shutil.copy(os.path.join(TMP, 'subtitulos.srt'), os.path.join(SALIDA, 'subtitulos.srt'))
-    estilo = ('FontName=Arial,FontSize=15,Bold=1,PrimaryColour=&H00FFFFFF,BackColour=&H99000000,'
+    estilo = ('FontName=Arial,FontSize=15,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H50000000,BackColour=&H50000000,'
               'BorderStyle=3,Outline=6,Shadow=0,MarginV=7,Alignment=2')
     ff('-i', 'imagen.mp4', '-i', 'audio.m4a', '-vf', f"subtitles=subtitulos.srt:force_style='{estilo}'",
        '-map', '0:v', '-map', '1:a', *CODEC, '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
