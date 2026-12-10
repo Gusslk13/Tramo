@@ -84,7 +84,7 @@ def tarjeta(seg, salida):
     entradas = ['-f', 'lavfi', '-i', f'color=c={fondo}:s={W}x{H}:r={FPS}:d={d}']
     if seg['estilo'] == 'claro' and os.path.exists(LOGO):
         entradas += ['-i', LOGO]
-        grafo = (f"[1:v]scale=220:220[logo];[0:v][logo]overlay=(W-w)/2:H/2-420[b];[b]{','.join(filtros)},"
+        grafo = (f"[1:v]scale=220:220[logo];[0:v][logo]overlay=(W-w)/2:H/2-420:format=rgb[b];[b]{','.join(filtros)},"
                  f"{fundidos(d)},format=yuv420p[v]")
     else:
         grafo = f"[0:v]{','.join(filtros)},{fundidos(d)},format=yuv420p[v]"
@@ -161,6 +161,8 @@ def partir(texto, maximo=60):
     if len(texto) <= maximo:
         return [texto]
     palabras, trozos, actual = texto.split(), [], ''
+    # Trozos parejos, para que no quede una o dos palabras sueltas al final.
+    maximo = min(maximo, len(texto) // -(-len(texto) // maximo) + 8)
     for p in palabras:
         if actual and len(actual) + 1 + len(p) > maximo:
             trozos.append(actual)

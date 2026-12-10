@@ -32,10 +32,17 @@ def elegir_voz():
     return voz['voice_id']
 
 
+# Cómo se escribe → cómo debe sonar (solo para la voz; los subtítulos no cambian).
+PRONUNCIA = [('POST /codi/qr', 'post, codi, cu erre'), ('GET /transaction', 'get transaction'),
+             ('CoDi', 'Codi'), ('Pey', 'Pei'), ('73.5%', '73 punto 5 por ciento'), ('12,000', 'doce mil')]
+
+
 voz = elegir_voz()
 os.makedirs(os.path.join(AQUI, 'voz'), exist_ok=True)
 for b in json.load(open(os.path.join(AQUI, 'guion.json'), encoding='utf-8'))['bloques']:
-    texto = ' '.join(b['texto']).replace('/codi/qr', 'diagonal codi diagonal q r').replace('/transaction', 'diagonal transaction')
+    texto = ' '.join(b['texto'])
+    for escrito, dicho in PRONUNCIA:
+        texto = texto.replace(escrito, dicho)
     audio = pedir(f'/text-to-speech/{voz}', {'text': texto, 'model_id': 'eleven_multilingual_v2'})
     with open(os.path.join(AQUI, 'voz', f"bloque-{b['n']}.mp3"), 'wb') as f:
         f.write(audio)

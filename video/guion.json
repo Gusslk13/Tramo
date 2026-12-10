@@ -13,7 +13,7 @@
     { "id": "G3", "tipo": "gustavo", "dur": 15, "ancla": "inicio", "descripcion": "La app cambia sola a pago confirmado y abres el recibo" },
     { "id": "T6", "tipo": "toma", "dur": 24, "celular": true, "rotulo": "Especialista" },
     { "id": "T7", "tipo": "toma", "dur": 10 },
-    { "id": "tarjeta-final", "tipo": "tarjeta", "dur": 13, "estilo": "claro", "titulo": "Tramo", "texto": "tramo-ten.vercel.app/demo\nHackatón México 2026" }
+    { "id": "tarjeta-final", "tipo": "tarjeta", "dur": 16, "estilo": "claro", "titulo": "Tramo", "texto": "tramo-ten.vercel.app/demo\nHackatón México 2026" }
   ],
   "bloques": [
     { "n": 1, "inicio": 0, "fin": 20, "tema": "El problema", "texto": [
@@ -27,7 +27,7 @@
       "Se instala como app. Entras y dices que buscas un especialista.",
       "Escribes «herrero», abres Herrería Quiroz y ves su trabajo, sus servicios y sus paquetes.",
       "Le pides cotización por el chat.",
-      "Y te llega una oferta personalizada: 12,400 pesos en tres etapas.",
+      "Y te llega una oferta personalizada: 12,000 pesos en tres etapas.",
       "Cada etapa se paga hasta que la revisas.",
       "Para empezar, solo hay que pagar el anticipo."
     ] },
@@ -41,15 +41,16 @@
     ] },
     { "n": 4, "inicio": 120, "fin": 154, "tema": "El especialista y la integración", "texto": [
       "Del otro lado, el especialista ve que cayó su pago, cuánto lleva cobrado y cuánto le falta.",
-      "Revisa sus pedidos y sus cobros, y comparte su código QR.",
+      "Ve las etapas de cada pedido con su estado, sus cobros y su código QR.",
       "Por dentro, el cobro se crea con POST /codi/qr.",
       "Pey avisa con un webhook firmado, que verificamos antes de creerle.",
       "Si el aviso tarda, consultamos GET /transaction.",
       "Cada pago se registra una sola vez, y Tramo nunca toca el dinero."
     ] },
-    { "n": 5, "inicio": 154, "fin": 167, "tema": "Cierre", "texto": [
-      "Funciona en la web, se instala como app y ya está en Google Play en prueba interna.",
-      "El especialista cobra sin comisión; el negocio es una suscripción para talleres.",
+    { "n": 5, "inicio": 154, "fin": 170, "tema": "Cierre", "texto": [
+      "Funciona en la web, como app y en Google Play, en prueba interna.",
+      "Cobrar con Tramo es gratis, sin comisión.",
+      "Nuestra hipótesis, que validaremos con especialistas: ingresos por un plan Pro con perfil destacado, varios trabajadores y reportes de cobros.",
       "Tramo: paga conforme avanza el trabajo."
     ] }
   ]
