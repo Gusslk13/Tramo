@@ -85,9 +85,9 @@ def tarjeta(seg, salida):
     if seg['estilo'] == 'claro' and os.path.exists(LOGO):
         entradas += ['-i', LOGO]
         grafo = (f"[1:v]scale=220:220[logo];[0:v][logo]overlay=(W-w)/2:H/2-420:format=rgb[b];[b]{','.join(filtros)},"
-                 f"{fundidos(d)},format=yuv420p[v]")
+                 f"{fundidos(d)},scale=out_range=tv,format=yuv420p[v]")
     else:
-        grafo = f"[0:v]{','.join(filtros)},{fundidos(d)},format=yuv420p[v]"
+        grafo = f"[0:v]{','.join(filtros)},{fundidos(d)},scale=out_range=tv,format=yuv420p[v]"
     ff(*entradas, '-filter_complex', grafo, '-map', '[v]', '-t', str(d), *CODEC, salida)
 
 
@@ -99,7 +99,7 @@ def hueco(seg, salida):
     f = (f"drawtext=fontfile='{ruta_ff(FUENTE)}':textfile='{t1}':fontsize=72:fontcolor=white:x=(w-tw)/2:y=h/2-120,"
          f"drawtext=fontfile='{ruta_ff(FUENTE_NORMAL)}':textfile='{t2}':fontsize=40:fontcolor=0xCCCCCC:x=(w-tw)/2:y=h/2+10,"
          f"drawtext=fontfile='{ruta_ff(FUENTE_NORMAL)}':textfile='{t3}':fontsize=34:fontcolor=0x4FD1C5:x=(w-tw)/2:y=h/2+90")
-    ff('-f', 'lavfi', '-i', f'color=c=black:s={W}x{H}:r={FPS}:d={d}', '-vf', f'{f},format=yuv420p',
+    ff('-f', 'lavfi', '-i', f'color=c=black:s={W}x{H}:r={FPS}:d={d}', '-vf', f'{f},scale=out_range=tv,format=yuv420p',
        '-t', str(d), *CODEC, salida)
 
 
@@ -152,7 +152,7 @@ def toma(origen, seg, salida, recorte):
                     '-loop', '1', '-framerate', str(FPS), '-i', 'mascara.png']
     else:
         grafo = f"[0:v]{tiempo},scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=white"
-    grafo += f",setsar=1,{fundidos(d)},format=yuv420p[v]"
+    grafo += f",setsar=1,{fundidos(d)},scale=out_range=tv,format=yuv420p[v]"
     ff(*entrada, '-filter_complex', grafo, '-map', '[v]', '-an', '-t', str(d), *CODEC, salida)
 
 
@@ -189,7 +189,7 @@ def srt(bloques, salida):
         f.write('\n'.join(lineas))
 
 
-CODEC = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-r', str(FPS), '-pix_fmt', 'yuv420p']
+CODEC = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-r', str(FPS), '-pix_fmt', 'yuv420p', '-color_range', 'tv']
 
 
 def main():
