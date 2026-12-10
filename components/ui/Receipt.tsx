@@ -21,7 +21,7 @@ export function Receipt({ recibo: r, acciones }: { recibo: ReciboPago; acciones?
     <Card as="article" className="mx-auto w-full max-w-md overflow-hidden" aria-label={`Recibo ${r.folio}`}>
       <div className="flex items-center justify-between bg-cobalt px-6 py-4 text-white">
         <span className="inline-flex items-center gap-2 font-display text-title-lg">
-          <ArcoMark className="h-6 w-6" />
+          <ArcoMark className="h-6 w-6" invertido />
           Recibo
         </span>
         <span className="num text-label-md text-cobalt-100">{r.folio}</span>
