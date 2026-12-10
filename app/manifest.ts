@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
       'Encuentra especialistas de oficios y págales por etapas con CoDi. Los especialistas cobran cada avance sin comisión.',
     lang: 'es-MX',
     dir: 'ltr',
-    start_url: '/?source=pwa',
+    start_url: '/app?source=pwa',
     scope: '/',
     display: 'standalone',
     display_override: ['standalone', 'minimal-ui'],
@@ -31,27 +31,21 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: 'Buscar especialista',
         short_name: 'Buscar',
-        url: '/explorar?source=pwa-atajo',
+        url: '/explorar?source=pwa',
         icons: [{ src: '/icons/atajo-buscar.png', sizes: '96x96', type: 'image/png' }],
       },
       {
         name: 'Mis pedidos',
         short_name: 'Pedidos',
-        url: '/pedidos?source=pwa-atajo',
+        url: '/pedidos?source=pwa',
         icons: [{ src: '/icons/atajo-pedidos.png', sizes: '96x96', type: 'image/png' }],
-      },
-      {
-        name: 'Ver demo',
-        short_name: 'Demo',
-        url: '/demo?source=pwa-atajo',
-        icons: [{ src: '/icons/atajo-demo.png', sizes: '96x96', type: 'image/png' }],
       },
     ],
     // Next 14 aún no tipa form_factor ni label; el navegador sí los usa.
     screenshots: [
-      { src: '/screenshots/inicio-movil.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Inicio de Tramo' },
+      { src: '/screenshots/app-inicio.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Inicio de la app' },
       { src: '/screenshots/explorar-movil.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Buscar especialistas' },
-      { src: '/screenshots/demo-movil.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Demo: pagar por avance con CoDi' },
+      { src: '/screenshots/app-pedido.png', sizes: '390x844', type: 'image/png', form_factor: 'narrow', label: 'Pagar por avance con CoDi' },
       { src: '/screenshots/inicio-escritorio.png', sizes: '1280x800', type: 'image/png', form_factor: 'wide', label: 'Tramo en escritorio' },
     ] as unknown as MetadataRoute.Manifest['screenshots'],
   };

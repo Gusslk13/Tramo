@@ -97,7 +97,7 @@ export function InterruptorReal({ cobro }: { cobro: ControlCobro }) {
 }
 
 /** Pantalla del cobro de $1.00: elegir cómo, esperar y, si algo falla, volver a la simulación. */
-export function PanelCobroReal({ cobro, simular }: { cobro: ControlCobro; simular: () => void }) {
+export function PanelCobroReal({ cobro, simular, nota }: { cobro: ControlCobro; simular: () => void; nota?: string }) {
   const [metodo, setMetodo] = useState<MetodoCodi>(cobro.metodo);
   const [celular, setCelular] = useState(cobro.celular);
   const espera = cobro.estado === 'esperando' || cobro.estado === 'creando';
@@ -112,7 +112,7 @@ export function PanelCobroReal({ cobro, simular }: { cobro: ControlCobro; simula
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <AvisoReal />
       <p className="text-body-sm text-ink-soft">
-        Se cobra a quien lo autorice y llega a la cuenta ligada a Pey. En la historia, el anticipo es de $4,000.
+        Se cobra a quien lo autorice y llega a la cuenta ligada a Pey. {nota}
       </p>
 
       {cobro.estado === 'fallo' && (

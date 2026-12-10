@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { List, Map as MapaIcono, MapPin, Search, SearchX } from 'lucide-react';
 import { ClienteHeader } from '@/components/cliente/ClienteHeader';
 import { EmptyState, ProfessionalCard, DemoTag, cn } from '@/components/ui';
@@ -42,6 +42,14 @@ export function ExplorarCliente({ profesionistas }: { profesionistas: Profesioni
   const [garantia, setGarantia] = useState(false);
   const [orden, setOrden] = useState<Orden>('cercania');
   const [vista, setVista] = useState<'lista' | 'mapa'>('lista');
+
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const q = p.get('q');
+    const o = p.get('oficio');
+    if (q) setTexto(q);
+    if (o && oficios.includes(o)) setOficio(o);
+  }, []);
 
   const resultados = useMemo(() => {
     const q = texto.trim().toLowerCase();

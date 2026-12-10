@@ -31,7 +31,7 @@ export default async function PerfilPage({ params }: { params: Promise<{ slug: s
     <div className="min-h-dvh bg-canvas">
       <ClienteHeader />
       <main className="mx-auto max-w-pagina px-5 pb-28 pt-6 sm:px-8 lg:pb-16">
-        <Link href="/explorar" className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
+        <Link href="/explorar" className="solo-navegador inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
           ← Volver a los resultados
         </Link>
 
@@ -75,9 +75,16 @@ export default async function PerfilPage({ params }: { params: Promise<{ slug: s
             </ul>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <CodiBadge cantidad={p.trabajos_pagados_codi} />
-              <Button href={`/chat/${p.slug}`} variante="secundario" tamano="sm">
-                Escribirle por el chat
-              </Button>
+              <span className="solo-app">
+                <Button href={`/chat/${p.slug}`} tamano="sm">
+                  Pedir cotización
+                </Button>
+              </span>
+              <span className="solo-navegador">
+                <Button href={`/chat/${p.slug}`} variante="secundario" tamano="sm">
+                  Escribirle por el chat
+                </Button>
+              </span>
             </div>
 
             {/* Portafolio */}

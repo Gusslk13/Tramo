@@ -451,6 +451,7 @@ function EscenaPagar({ momento, ir, siguienteEscena, cobro }: PropsEscena) {
       >
         <PanelCobroReal
           cobro={cobro}
+          nota="En la historia, el anticipo es de $4,000."
           simular={() => {
             cobro.apagar();
             ir(1);

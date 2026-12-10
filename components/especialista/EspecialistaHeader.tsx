@@ -10,7 +10,7 @@ const enlaces = [
 /** Encabezado de las pantallas del especialista. */
 export function EspecialistaHeader({ actual }: { actual?: string }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur">
+    <header className="solo-navegador sticky top-0 z-30 border-b border-line bg-canvas/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-pagina items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" aria-label="Tramo, ir al inicio" className="inline-flex min-h-[44px] min-w-[44px] items-center">
           <span className="hidden sm:inline-flex">

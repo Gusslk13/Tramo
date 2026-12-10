@@ -181,3 +181,29 @@ textarea,
 html.pwa-instalada .solo-navegador {
   display: none !important;
 }
+
+/* ---------- Modo app (instalada o bajo /app) ---------- */
+html:not(.modo-app) .solo-app {
+  display: none !important;
+}
+html.modo-app .solo-navegador,
+html.modo-app .etiqueta-demo {
+  display: none !important;
+}
+html.modo-app,
+html.modo-app body {
+  overflow-x: clip;
+  overscroll-behavior-y: none;
+}
+/* El encabezado de la app ya ocupa alto: las pantallas no necesitan llenar otra vez la ventana. */
+html.modo-app .pantalla .min-h-dvh {
+  min-height: 0;
+}
+html.modo-app .pantalla {
+  animation: entrar-pantalla 0.22s var(--ease-fuerte);
+}
+/* Solo opacidad: un transform rompería las barras y hojas fijas. */
+@keyframes entrar-pantalla {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

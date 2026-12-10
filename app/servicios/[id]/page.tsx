@@ -18,7 +18,7 @@ export default async function ServicioPage({ params }: { params: Promise<{ id: s
     <div className="min-h-dvh bg-canvas">
       <ClienteHeader />
       <main className="mx-auto max-w-pagina px-5 pb-16 pt-6 sm:px-8">
-        <Link href={`/profesionistas/${pro.slug}`} className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
+        <Link href={`/profesionistas/${pro.slug}`} className="solo-navegador inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
           ← {pro.nombre_negocio}
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">

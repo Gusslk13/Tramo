@@ -7,7 +7,6 @@ import {
   Button,
   Card,
   DemoTag,
-  PaySheet,
   PiezaTrabajo,
   Receipt,
   StatusBadge,
@@ -17,11 +16,13 @@ import {
 import type { FasePago } from '@/components/ui';
 import type { MetodoCodi, PedidoCliente, ReciboPago } from '@/lib/types';
 import { mxn, plural } from '@/lib/format';
+import { HojaPago, type PagoReal } from '@/components/app/Cobro';
+import { useEstadoSesion } from '@/lib/estadoSesion';
 
 /** Detalle de un pedido. El pago y el reclamo de garantía son de demostración. */
 export function PedidoDetalle({ pedido }: { pedido: PedidoCliente }) {
-  const [etapas, setEtapas] = useState(pedido.etapas);
-  const [recibos, setRecibos] = useState<ReciboPago[]>(pedido.recibos);
+  const [etapas, setEtapas] = useEstadoSesion(`etapas-${pedido.id}`, () => pedido.etapas);
+  const [recibos, setRecibos] = useEstadoSesion<ReciboPago[]>(`recibos-${pedido.id}`, () => pedido.recibos);
   const [pagando, setPagando] = useState(false);
   const [fase, setFase] = useState<FasePago>('elegir');
   const [metodo, setMetodo] = useState<MetodoCodi>('push');
@@ -46,7 +47,7 @@ export function PedidoDetalle({ pedido }: { pedido: PedidoCliente }) {
     setFase('elegir');
   };
 
-  const registrarPago = () => {
+  const registrarPago = (real?: PagoReal) => {
     if (!etapaPorRevisar) return;
     setEtapas((es) => es.map((e) => (e === etapaPorRevisar ? { ...e, estado: 'pagado' as const } : e)));
     setRecibos((rs) => [
@@ -54,13 +55,13 @@ export function PedidoDetalle({ pedido }: { pedido: PedidoCliente }) {
         folio: `TR-DEMO-${rs.length + 1}`,
         fecha: new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City', dateStyle: 'medium', timeStyle: 'short' }),
         etapa: etapaPorRevisar.nombre,
-        concepto: pedido.titulo,
-        monto: etapaPorRevisar.monto,
+        concepto: real ? 'Cobro real de prueba' : pedido.titulo,
+        monto: real?.monto ?? etapaPorRevisar.monto,
         comision: 0,
-        beneficiario: pedido.profesionista_nombre,
+        beneficiario: real ? 'Cuenta ligada a Pey' : pedido.profesionista_nombre,
         pagador: 'Cliente de ejemplo',
         metodo: 'CoDi',
-        referencia: String(4800000 + rs.length),
+        referencia: real?.referencia ?? String(4800000 + rs.length),
       },
       ...rs,
     ]);
@@ -78,7 +79,7 @@ export function PedidoDetalle({ pedido }: { pedido: PedidoCliente }) {
 
   return (
     <main className="mx-auto max-w-pagina px-5 pb-20 pt-6 sm:px-8">
-      <Link href="/pedidos" className="inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
+      <Link href="/pedidos" className="solo-navegador inline-flex min-h-[44px] items-center text-label-md text-ink-soft hover:text-cobalt">
         ← Mis pedidos
       </Link>
 
@@ -277,7 +278,7 @@ export function PedidoDetalle({ pedido }: { pedido: PedidoCliente }) {
       </div>
 
       {pagando && etapaPorRevisar && (
-        <PaySheet
+        <HojaPago
           solicitud={{
             monto: etapaPorRevisar.monto,
             concepto: `${etapaPorRevisar.nombre} · ${pedido.titulo}`,
@@ -289,8 +290,8 @@ export function PedidoDetalle({ pedido }: { pedido: PedidoCliente }) {
           onMetodo={setMetodo}
           onGenerar={() => setFase('esperando')}
           onCerrar={cerrarPago}
-          onVerRecibo={() => {
-            registrarPago();
+          onVerRecibo={(real) => {
+            registrarPago(real);
             cerrarPago();
           }}
         />

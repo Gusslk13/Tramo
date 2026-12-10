@@ -3,11 +3,14 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Send } from 'lucide-react';
-import { Avatar, Button, ChatBubble, DemoTag, OfferCard, PaySheet, Receipt } from '@/components/ui';
+import { Avatar, Button, ChatBubble, DemoTag, OfferCard, Receipt } from '@/components/ui';
 import type { FasePago } from '@/components/ui';
 import type { MensajeChat, MetodoCodi } from '@/lib/types';
 import { conversacionCliente } from '@/mocks/chat';
 import { reciboEjemplo } from '@/mocks/pedido';
+import { HojaPago } from '@/components/app/Cobro';
+import { useEstadoSesion } from '@/lib/estadoSesion';
+import { enModoApp } from '@/lib/modoApp';
 
 const horaAhora = () => new Date().toLocaleTimeString('es-MX', { timeZone: 'America/Mexico_City', hour: '2-digit', minute: '2-digit', hour12: false });
 
@@ -16,12 +19,12 @@ const horaAhora = () => new Date().toLocaleTimeString('es-MX', { timeZone: 'Amer
  * no se envían a ningún servidor ni se cobra nada.
  */
 export function ChatCliente({ slug, nombreNegocio }: { slug: string; nombreNegocio: string }) {
-  const [mensajes, setMensajes] = useState<MensajeChat[]>(() => conversacionCliente(nombreNegocio));
+  const [mensajes, setMensajes] = useEstadoSesion<MensajeChat[]>(`chat-${slug}`, () => conversacionCliente(nombreNegocio));
   const [texto, setTexto] = useState('');
   const [pagando, setPagando] = useState(false);
   const [fase, setFase] = useState<FasePago>('elegir');
   const [metodo, setMetodo] = useState<MetodoCodi>('push');
-  const [recibo, setRecibo] = useState(false);
+  const [recibo, setRecibo] = useEstadoSesion<false | { real?: boolean }>(`recibo-${slug}`, () => false);
   const fin = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -62,9 +65,14 @@ export function ChatCliente({ slug, nombreNegocio }: { slug: string; nombreNegoc
 
   return (
     <div className="mx-auto flex h-[100dvh] max-w-2xl flex-col bg-canvas sm:border-x sm:border-line">
-      <header className="flex items-center gap-3 border-b border-line bg-paper px-4 py-3">
+      <header className="flex items-center gap-3 border-b border-line bg-paper px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
         <Link
           href={`/profesionistas/${slug}`}
+          onClick={(e) => {
+            if (!enModoApp() || window.history.length <= 1) return;
+            e.preventDefault();
+            window.history.back();
+          }}
           aria-label="Volver al perfil"
           className="grid h-11 w-11 place-items-center rounded-full text-ink-soft hover:bg-ink/5"
         >
@@ -117,15 +125,15 @@ export function ChatCliente({ slug, nombreNegocio }: { slug: string; nombreNegoc
           )}
           {recibo && (
             <div className="mt-2">
-              <Receipt recibo={{ ...reciboEjemplo, etapa: 'Anticipo', monto: anticipo?.monto ?? reciboEjemplo.monto, beneficiario: nombreNegocio }} />
-              <p className="mt-2 text-center text-body-sm text-ink-soft">Recibo de demostración.</p>
+              <Receipt recibo={{ ...reciboEjemplo, etapa: 'Anticipo', monto: recibo.real ? 1 : (anticipo?.monto ?? reciboEjemplo.monto), concepto: recibo.real ? 'Cobro real de prueba' : reciboEjemplo.concepto, beneficiario: recibo.real ? 'Cuenta ligada a Pey' : nombreNegocio }} />
+              <p className="mt-2 text-center text-body-sm text-ink-soft">{recibo.real ? 'Cobro real de prueba confirmado por Pey.' : 'Recibo de demostración.'}</p>
             </div>
           )}
           <div ref={fin} />
         </div>
       </div>
 
-      <form onSubmit={enviar} className="flex items-center gap-2 border-t border-line bg-paper px-4 py-3">
+      <form onSubmit={enviar} className="flex items-center gap-2 border-t border-line bg-paper px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <label htmlFor="mensaje" className="sr-only">
           Escribe un mensaje
         </label>
@@ -148,7 +156,7 @@ export function ChatCliente({ slug, nombreNegocio }: { slug: string; nombreNegoc
       </form>
 
       {pagando && anticipo && (
-        <PaySheet
+        <HojaPago
           solicitud={{
             monto: anticipo.monto,
             concepto: `Anticipo · ${oferta?.titulo ?? ''}`,
@@ -160,9 +168,9 @@ export function ChatCliente({ slug, nombreNegocio }: { slug: string; nombreNegoc
           onMetodo={setMetodo}
           onGenerar={() => setFase('esperando')}
           onCerrar={cerrarPago}
-          onVerRecibo={() => {
+          onVerRecibo={(real) => {
             cerrarPago();
-            setRecibo(true);
+            setRecibo({ real: !!real });
           }}
         />
       )}

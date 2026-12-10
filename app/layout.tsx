@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { Archivo } from 'next/font/google';
 import './globals.css';
 import { AppShell } from '@/components/AppShell';
+import { ChromeApp } from '@/components/app/ChromeApp';
+import { ProveedorCobro } from '@/components/app/Cobro';
+import { SCRIPT_MODO_APP } from '@/lib/modoApp';
 import { ActualizacionPwa } from '@/components/pwa/ActualizacionPwa';
 
 // Una sola familia: ancha y pesada en títulos (aire de rótulo), normal en el texto.
@@ -81,6 +84,7 @@ export default function RootLayout({
   return (
     <html lang="es-MX" className={`scroll-smooth ${archivo.variable}`} suppressHydrationWarning>
       <head>
+        <script dangerouslySetInnerHTML={{ __html: SCRIPT_MODO_APP }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* Íconos sin bloquear el primer pintado: la hoja se agrega al vuelo y los
@@ -96,7 +100,11 @@ export default function RootLayout({
           Saltar al contenido
         </a>
         <div id="contenido" tabIndex={-1} className="outline-none">
-          <AppShell>{children}</AppShell>
+          <AppShell>
+            <ProveedorCobro>
+              <ChromeApp>{children}</ChromeApp>
+            </ProveedorCobro>
+          </AppShell>
         </div>
         <ActualizacionPwa />
       </body>

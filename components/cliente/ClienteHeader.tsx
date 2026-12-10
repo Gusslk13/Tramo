@@ -12,7 +12,7 @@ const enlaces = [
 /** Encabezado de las pantallas del cliente: logo y dos accesos. */
 export function ClienteHeader({ actual }: { actual?: '/explorar' | '/hoy' | '/comparar' | '/pedidos' }) {
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-canvas/90 pt-[env(safe-area-inset-top)] backdrop-blur">
+    <header className="solo-navegador sticky top-0 z-30 border-b border-line bg-canvas/90 pt-[env(safe-area-inset-top)] backdrop-blur">
       <div className="mx-auto flex h-16 max-w-pagina items-center justify-between gap-2 px-3 sm:gap-4 sm:px-8">
         <Link href="/" aria-label="Tramo, ir al inicio" className="inline-flex min-h-[44px] min-w-[44px] items-center">
           <span className="hidden sm:inline-flex"><Logo /></span>

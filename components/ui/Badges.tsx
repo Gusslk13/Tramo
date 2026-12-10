@@ -82,7 +82,7 @@ export function DemoTag({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full bg-paper/95 px-3 py-1 text-label-md text-ink shadow-suave',
+        'etiqueta-demo inline-flex items-center gap-1.5 rounded-full bg-paper/95 px-3 py-1 text-label-md text-ink shadow-suave',
         className,
       )}
     >
