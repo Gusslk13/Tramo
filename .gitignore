@@ -45,3 +45,6 @@ video/voz/
 video/salida/
 video/tmp/
 video/node_modules/
+video/*.mp4
+video/musica.*
+video/recortes.json

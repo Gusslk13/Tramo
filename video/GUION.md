@@ -1,55 +1,87 @@
 # Video de entrega — Tramo (Hackatón México 2026)
 
-Duración total: **2:48** (máximo permitido: 3:00). Todo se arma con `video/armar.ps1`, que lee `video/guion.json`.
+Duración: **2:47** (máximo 3:00). El orden, los tiempos y los textos salen de `video/guion.json`.
 
-## Cómo reconstruir el video
+## Comandos
 
-1. Pon tus tomas en `video/tomas-gustavo/` con los nombres de la tabla de abajo (sirven .mp4, .mov, .mkv o .webm).
-2. Graba tu voz por bloques en `video/voz/` con los nombres `bloque-1.m4a` … `bloque-5.m4a` (sirven wav, mp3 o m4a).
-3. Opcional: pon música libre de derechos en `video/musica.mp3`. Por ejemplo, de la YouTube Audio Library con licencia "sin atribución". Anota de dónde la sacaste.
-4. Corre `powershell -File video/armar.ps1`. El resultado queda en `video/salida/tramo-hackaton-2026.mp4`.
+| Para | Comando |
+|---|---|
+| Borrador con huecos → `video/tramo-borrador.mp4` | `powershell -File video/armar.ps1 -Borrador` |
+| Versión final → `video/tramo-final.mp4` | `powershell -File video/armar.ps1` |
+| Regrabar las tomas web | `node video/grabar-tomas.mjs` |
+| Voz con ElevenLabs (si pones la clave) | `python video/voz.py` |
 
-Lo que falte se cubre solo: si falta una toma, aparece una tarjeta negra con el texto "AQUÍ VA LA TOMA…", y si falta la voz queda en silencio. Los subtítulos salen del texto del guion. Si cambias lo que dices, edita `guion.json`.
+## Tus tomas (en `video/tomas-gustavo/`)
 
-## Guion para tu voz
+El nombre solo debe **empezar** con G1, G2 o G3 (sirven .mp4, .mov, .mkv, .webm o .m4v).
 
-Cada bloque empieza en su segundo exacto. Si un bloque te queda más corto, no pasa nada. Si te queda más largo, se encima con el siguiente bloque, así que respeta la duración.
-
-| Bloque | Tiempo | Qué se ve |
-|---|---|---|
-| 1 | 0:00–0:20 (20 s) | Portada, dato del 73.5% y calculadora |
-| 2 | 0:20–1:10 (50 s) | Escenas 1 a 4 del demo |
-| 3 | 1:10–2:05 (55 s) | Tarjeta "Cobro REAL" y tus tomas G1, G2 y G3 |
-| 4 | 2:05–2:32 (27 s) | Escena 5 y la sección "El dinero viaja con CoDi y Pey" |
-| 5 | 2:32–2:48 (16 s) | La app instalada y la tarjeta final |
-
-**Bloque 1 — El problema.** "En México, contratar a un herrero o a un plomero se arregla por WhatsApp y en efectivo. El 73.5% de la gente todavía paga así las compras grandes. Y si el especialista cobra con terminal, en un trabajo de doce mil pesos pierde cerca de 487 en comisiones."
-
-**Bloque 2 — El recorrido.** "Tramo cambia eso: contratas por etapas y pagas conforme avanza el trabajo. Laura necesita un portón. Busca «herrero» y encuentra a Herrería Quiroz, con fotos de sus trabajos y pagos confirmados por CoDi. Le escribe por el chat y pide una cotización. El taller va a medir y arma la oferta: doce mil pesos en tres etapas. Anticipo y material, fabricación e instalación. Cada etapa se paga solo cuando Laura la aprueba. Laura revisa la oferta y toca «Aceptar y pagar anticipo»."
-
-**Bloque 3 — El cobro real.** "Y ahora, un cobro real. Encendemos el cobro real con Pey y Tramo genera un código QR de CoDi por un peso. En el celular abro la app de mi banco, escaneo el código y autorizo el pago. El dinero va directo de mi cuenta a la cuenta ligada a Pey. Tramo nunca lo toca. Cuando el banco lo confirma, Pey le avisa a Tramo con un webhook firmado. Y la pantalla cambia sola: pago confirmado. La línea de tiempo se actualiza y al taller le llega el aviso."
-
-**Bloque 4 — La integración.** "El taller ve el pago, la línea de tiempo y lo que falta por cobrar. ¿Cómo funciona? Tramo crea el cobro con POST /codi/qr en la API de Pey. Pey nos avisa con un webhook firmado que verificamos antes de creerle. Si el aviso tarda, consultamos el estado con GET /transaction. Cada pago se registra una sola vez: sin duplicados."
-
-**Bloque 5 — Cierre.** "El especialista cobra sin comisión; Tramo gana con una suscripción mensual para talleres. Ya se instala como app y está en prueba interna en Google Play. Tramo: paga conforme avanza el trabajo."
-
-> ⚠️ **Confirma el modelo de negocio.** No lo encontré en el código ni en el README, así que "suscripción mensual para talleres" es una propuesta. Cámbialo en este archivo y en `guion.json` si no es así. Confirma también que la app ya está en prueba interna de Google Play antes de decirlo.
-
-## Tus tomas (van en `video/tomas-gustavo/`)
-
-| Archivo | Duración | Dispositivo | Qué se debe ver |
+| Archivo | Dura en el video | Qué se debe ver | Si te sale más larga |
 |---|---|---|---|
-| `G1-compu-genera-qr.mp4` | 15 s | Compu | La escena 4 del demo con "Cobro real con Pey" encendido. Escribe el PIN **antes** de empezar a grabar. Tocas "Aceptar y pagar anticipo" y aparece el QR de **$1.00**. |
-| `G2-celular-paga.mp4` | 22 s | Celular | Abres la app del banco, escaneas el QR, se ve el monto de $1.00, autorizas y llega la notificación de CoDi. **Tapa o difumina el saldo, los números de cuenta y tu nombre completo.** |
-| `G3-compu-pago-verificado.mp4` | 15 s | Compu | Sin tocar nada, la pantalla cambia sola a pago confirmado. Después pasas a la escena 5 con "Cayó tu pago". |
-| `G4-celular-app-instalada.mp4` (opcional) | 8 s | Celular | Abres Tramo desde el ícono de la pantalla de inicio, ya instalada y sin barra del navegador. Si existe, reemplaza la toma emulada T8. |
+| `G1.mp4` | 15 s | En la app: la oferta, "Aceptar y pagar anticipo", "Código QR", "Generar código QR" y el **QR de $1.00** quieto al menos 5 s. | Se usa el final |
+| `G2.mp4` | 22 s | Tu celular: abres la app del banco, escaneas el QR, se ve $1.00, autorizas y llega la notificación de CoDi. **Tapa saldo, cuentas y tu nombre.** | Se usa el final |
+| `G3.mp4` | 15 s | La app cambia sola a **"Pago confirmado"**, tocas "Ver recibo" y se ve "Cobro real de prueba confirmado por Pey". | Se usa el principio |
 
-Si una toma te sale más larga, el script la acelera hasta 1.6 veces. Si sale más corta, congela el último cuadro. Aun así, trata de acercarte a la duración indicada.
+Graba cada toma un poco más larga (20 a 30 s). El video solo la acelera hasta 15% y recorta lo que sobre; si falta, congela el último cuadro.
+Si el recorte no te gusta, crea `video/recortes.json` con el segundo donde debe empezar, por ejemplo `{"G2": {"inicio": 6}}`.
 
-### Cómo grabar
+### Preparar G1 (antes de grabar)
 
-- **Pantalla en Windows:** con **Xbox Game Bar**, presiona `Win + Alt + R` para empezar y para detener. Se guarda en `Videos\Capturas`. Graba la ventana del navegador en pantalla completa con `F11` y el zoom al 100%. **OBS Studio** da más control: usa una fuente "Captura de pantalla" a 1920×1080 y 30 fps, y graba en MP4.
-- **iPhone:** en Configuración → Centro de control, agrega "Grabación de pantalla". Abre el Centro de control y toca el botón redondo; empieza en 3 segundos. Activa "No molestar" para que no aparezcan otras notificaciones, pero deja pasar las del banco.
-- **Android:** en los ajustes rápidos usa "Grabar pantalla".
-- **Sincronizar compu y celular:** graba los dos al mismo tiempo. Al inicio, aplaude o pon un reloj con segundos frente a los dos, por ejemplo time.is. Así puedes recortar G2 y G3 para que el cambio a "pagado" quede justo después de que autorizas en el celular.
-- **Privacidad:** no subas estos videos al repositorio. Las carpetas `video/tomas-gustavo/`, `video/voz/` y `video/salida/` están en `.gitignore`.
+1. En la compu, abre `https://tramo-ten.vercel.app/app?source=pwa` y elige "Busco un especialista". Achica la ventana para que se vea como celular, o presiona F12 y activa la vista de dispositivo.
+2. Ve a **Perfil → Ajustes**, enciende **Cobro real con Pey** y escribe el PIN. Todavía no grabes.
+3. Sin recargar ni escribir otra dirección (el PIN se borraría), toca **Mensajes → Herrería Quiroz**.
+4. Empieza a grabar y toca "Aceptar y pagar anticipo" → "Código QR" → "Generar código QR".
+
+El QR vence en 10 minutos. Escanéalo con **otro** aparato: tu celular, con la compu mostrando el código.
+
+### Cómo grabar pantalla
+
+- **Windows (Xbox Game Bar):** con el navegador al frente, `Win + Alt + R` inicia y detiene. El video queda en `Videos\Capturas`.
+- **iPhone:** Configuración → Centro de control → agrega "Grabación de pantalla". Abre el Centro de control y toca el botón redondo; empieza en 3 s.
+- **Android:** baja los ajustes rápidos → "Grabar pantalla".
+- Activa "No molestar", pero permite las notificaciones de tu banco. Algunas apps de banco **bloquean la grabación** (se ve negro): en ese caso graba el celular con otra cámara, en vertical.
+
+### Compu y celular al mismo tiempo
+
+1. Prepara G1 hasta el paso 3.
+2. Inicia la grabación del celular y luego la de la compu.
+3. Aplaude o muestra `time.is` en las dos pantallas, como marca.
+4. Genera el QR, escanéalo y autoriza, sin tocar la compu: cambia sola.
+5. Detén las dos. G1 y G3 salen de la misma grabación de la compu: córtala en dos con la app Fotos, o guarda dos copias y ajusta `recortes.json`.
+
+## Tu voz (si no usas ElevenLabs)
+
+Graba un archivo por bloque en `video/voz/`: `bloque-1.m4a` … `bloque-5.m4a`. El armado avisa si alguno se pasa de tiempo.
+
+| Bloque | Tiempo en el video | Dura |
+|---|---|---|
+| 1 | 0:00–0:20 | 20 s |
+| 2 | 0:20–1:05 | 45 s |
+| 3 | 1:05–2:00 | 55 s |
+| 4 | 2:00–2:34 | 34 s |
+| 5 | 2:34–2:47 | 13 s |
+
+**1. El problema.** En México, a un herrero o a un plomero se le contrata por WhatsApp y se le paga en efectivo. Y dar un anticipo da desconfianza. El 73.5% de la gente todavía paga en efectivo las compras de más de 500 pesos. Y cobrar con terminal un trabajo de doce mil pesos le cuesta al especialista unos 487.
+
+**2. La app del cliente.** Por eso hicimos Tramo: contratas por etapas y pagas conforme avanza el trabajo. Se instala como app. Entras y dices que buscas un especialista. Escribes «herrero», abres Herrería Quiroz y ves su trabajo, sus servicios y sus paquetes. Le pides cotización por el chat. Y te llega una oferta personalizada: 12,400 pesos en tres etapas. Cada etapa se paga hasta que la revisas. Para empezar, solo hay que pagar el anticipo.
+
+**3. El cobro real.** Y ahora, un cobro de verdad. Con el cobro real encendido, Tramo le pide a Pey un cobro CoDi de un peso y muestra el código QR. En mi celular abro la app del banco, escaneo el código y autorizo. El dinero va directo de mi cuenta a la cuenta que cobra. Tramo nunca lo toca. Cuando el banco lo confirma, Pey le avisa a Tramo. Y la app cambia sola: pago confirmado, con su recibo.
+
+**4. El especialista y la integración.** Del otro lado, el especialista ve que cayó su pago, cuánto lleva cobrado y cuánto le falta. Revisa sus pedidos y sus cobros, y comparte su código QR. Por dentro, el cobro se crea con POST /codi/qr. Pey avisa con un webhook firmado, que verificamos antes de creerle. Si el aviso tarda, consultamos GET /transaction. Cada pago se registra una sola vez, y Tramo nunca toca el dinero.
+
+**5. Cierre.** Funciona en la web, se instala como app y ya está en Google Play en prueba interna. El especialista cobra sin comisión; el negocio es una suscripción para talleres. Tramo: paga conforme avanza el trabajo.
+
+> Confirma el modelo de negocio ("suscripción para talleres" es una propuesta). Si cambias texto, edita también `guion.json`: de ahí salen los subtítulos.
+
+## Música (opcional)
+
+El borrador no lleva música. Para agregarla, guarda `video/musica.mp3` con una pista libre de derechos (por ejemplo de la Biblioteca de audio de YouTube) y anota aquí la fuente: ______.
+
+## Subirlo a YouTube como "No listado"
+
+1. En youtube.com, botón **Crear** → **Subir video** y elige `video/tramo-final.mp4`.
+2. Título: "Tramo — Hackatón México 2026".
+3. En "Audiencia", marca que **no** es contenido para niños.
+4. En "Visibilidad", elige **No listado** y publica.
+5. Copia el enlace, ábrelo en una ventana de incógnito para comprobar que se ve, y pégalo en el portal.
+
+Antes de subirlo, mira el video completo y confirma que no se vean el PIN, saldos, cuentas, tu nombre ni tu teléfono.

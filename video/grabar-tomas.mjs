@@ -1,235 +1,245 @@
 /**
- * Graba las tomas web del video de entrega (T1–T8) contra producción, en simulación.
+ * Graba las tomas web del video (T1–T7) con Playwright contra producción, en simulación.
  * Nunca enciende el cobro real, nunca escribe un PIN y nunca genera cobros.
  *
- *   npm i --no-save puppeteer-core@23      (una vez)
- *   node video/grabar-tomas.mjs [T1 T2 …]   (sin argumentos graba todas)
+ *   npm i --prefix video --no-save playwright-core@1     (una vez; usa el Chrome instalado)
+ *   node video/grabar-tomas.mjs [T1 T2 …]
  *
- * Necesita Google Chrome instalado y ffmpeg en el PATH. Deja video/tomas/T*.webm.
+ * Escritorio: 1920x1080 (ventana 1280x720 a 1.5x). App: celular 390x844 como app instalada (standalone), a 3x.
+ * Captura los cuadros de Chrome y ffmpeg los deja a 30 fps en video/tomas/T*.mp4.
  */
-import puppeteer from 'puppeteer-core';
-import { mkdirSync } from 'node:fs';
+import { chromium } from 'playwright-core';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 
 const BASE = 'https://tramo-ten.vercel.app';
-const SALIDA = new URL('./tomas/', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1');
-const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
-mkdirSync(SALIDA, { recursive: true });
-
+const DIR = fileURLToPath(new URL('.', import.meta.url));
 const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Cursor visible (los videos de Chrome no dibujan el puntero). */
-const CURSOR = `(() => {
-  document.documentElement.style.scrollBehavior = 'auto'; // el desplazamiento lo anima este script
-  if (innerWidth > 1000 && location.pathname === '/') document.documentElement.style.zoom = '1.5';
-  if (document.getElementById('cursor-video')) return;
-  const c = document.createElement('div');
-  c.id = 'cursor-video';
-  c.innerHTML = '<svg width="28" height="28" viewBox="0 0 24 24"><path d="M4 2l15 9-7 1.5L8.5 20z" fill="#0B0E1A" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-  Object.assign(c.style, { position: 'fixed', left: '0', top: '0', zIndex: 2147483647, pointerEvents: 'none',
-    transform: 'translate(960px,540px)', transition: 'transform 16ms linear' });
+/** Puntero visible: flecha en escritorio, círculo de "dedo" en la app. */
+const PUNTERO = (movil) => `(() => { const listo = () => {
+  if (document.getElementById('puntero')) return;
+  document.documentElement.style.scrollBehavior = 'auto';
+  const c = document.createElement('div'); c.id = 'puntero';
+  c.innerHTML = ${JSON.stringify(
+    movil
+      ? '<div style="width:34px;height:34px;margin:-17px;border-radius:50%;background:rgba(29,59,193,.28);border:2px solid rgba(29,59,193,.7);transition:transform .12s"></div>'
+      : '<svg width="30" height="30" viewBox="0 0 24 24"><path d="M4 2l15 9-7 1.5L8.5 20z" fill="#0B0E1A" stroke="#fff" stroke-width="1.6"/></svg>',
+  )};
+  Object.assign(c.style, { position:'fixed', left:0, top:0, zIndex:2147483647, pointerEvents:'none', transform:'translate(-99px,-99px)' });
   document.documentElement.appendChild(c);
-  addEventListener('mousemove', (e) => (c.style.transform = 'translate(' + (e.clientX - 3) + 'px,' + (e.clientY - 2) + 'px)'), true);
-  addEventListener('mousedown', () => (c.firstChild.style.transform = 'scale(.85)'), true);
-  addEventListener('mouseup', () => (c.firstChild.style.transform = ''), true);
-})()`;
+  addEventListener('mousemove', e => c.style.transform = 'translate('+e.clientX+'px,'+e.clientY+'px)', true);
+  addEventListener('mousedown', () => c.firstChild.style.transform = 'scale(.75)', true);
+  addEventListener('mouseup', () => c.firstChild.style.transform = '', true);
+}; document.body ? listo() : addEventListener('DOMContentLoaded', listo); })()`;
 
-let pos = { x: 960, y: 540 };
+let pos = { x: 0, y: 0 };
 async function mover(p, x, y, ms = 700) {
-  const pasos = Math.max(12, Math.round(ms / 16));
   const a = { ...pos };
-  for (let i = 1; i <= pasos; i++) {
-    const t = i / pasos;
-    const s = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2; // suave al salir y al llegar
+  const n = Math.max(10, Math.round(ms / 20));
+  for (let i = 1; i <= n; i++) {
+    const t = i / n;
+    const s = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
     await p.mouse.move(a.x + (x - a.x) * s, a.y + (y - a.y) * s);
-    await espera(16);
+    await espera(14);
   }
   pos = { x, y };
 }
 
-/** Busca un elemento visible por su texto (o selector) y le da clic con el cursor. */
-async function clic(p, texto, { selector = 'button, a, [role=button], [role=tab]', pausa = 900, exacto = false } = {}) {
-  const caja = await p.evaluate(
-    ({ texto, selector, exacto }) => {
-      const els = [...document.querySelectorAll(selector)].filter((e) => {
-        const r = e.getBoundingClientRect();
-        const t = (e.innerText || e.getAttribute('aria-label') || '').trim();
-        return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && (exacto ? t === texto : t.includes(texto));
-      });
-      const e = els[els.length - 1];
-      if (!e) return null;
-      const r = e.getBoundingClientRect();
-      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-    },
-    { texto, selector, exacto },
-  );
-  if (!caja) throw new Error(`No encontré "${texto}"`);
-  await mover(p, caja.x, caja.y);
-  await espera(250);
-  await p.mouse.click(caja.x, caja.y);
-  await espera(pausa);
-}
-
-async function bajar(p, hastaY, ms) {
-  // Desplazamiento suave y continuo de la página.
-  await p.evaluate(
-    ({ hastaY, ms }) =>
-      new Promise((listo) => {
-        const y0 = scrollY, t0 = performance.now();
+/** Desplazamiento suave de la página o de la caja que contiene `el`. */
+const deslizar = (loc, donde = 'center', ms = 900) =>
+  loc.evaluate(
+    (el, { donde, ms }) =>
+      new Promise((fin) => {
+        let caja = el.parentElement;
+        while (caja && !(caja.scrollHeight > caja.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(caja).overflowY))) caja = caja.parentElement;
+        const raiz = !caja || caja === document.body || caja === document.documentElement;
+        const s = raiz ? document.scrollingElement : caja;
+        const alto = raiz ? innerHeight : s.clientHeight;
+        const r = el.getBoundingClientRect();
+        const arriba = r.top - (raiz ? 0 : s.getBoundingClientRect().top);
+                const meta = Math.max(0, Math.min(s.scrollHeight - s.clientHeight, s.scrollTop + (donde === 'start' ? arriba - 70 : arriba - (alto - r.height) / 2)));
+        const y0 = s.scrollTop, t0 = performance.now();
         const paso = (t) => {
           const k = Math.min(1, (t - t0) / ms);
-          const s = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-          scrollTo(0, y0 + (hastaY - y0) * s);
-          k < 1 ? requestAnimationFrame(paso) : listo();
+          s.scrollTop = y0 + (meta - y0) * (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2);
+          k < 1 ? requestAnimationFrame(paso) : fin();
         };
         requestAnimationFrame(paso);
       }),
-    { hastaY, ms },
+    { donde, ms },
   );
+
+async function tocar(p, loc, pausa = 1200) {
+  await loc.waitFor({ state: 'visible', timeout: 15000 });
+  let c = await loc.boundingBox();
+  const v = p.viewportSize();
+  if (c.y < 60 || c.y + c.height > v.height - 70) {
+    await deslizar(loc);
+    c = await loc.boundingBox();
+  }
+  await mover(p, c.x + c.width / 2, c.y + c.height / 2);
+  await espera(200);
+  await p.mouse.down();
+  await espera(90);
+  await p.mouse.up();
+  await espera(pausa);
 }
 
-/** scrollY con el que `sel` queda en el lugar pedido (centro o arriba); funciona con zoom. */
-const yDe = (p, sel, donde = 'center') =>
-  p.evaluate(({ sel, donde }) => {
-    const e = sel.startsWith('#') ? document.querySelector(sel)
-      : [...document.querySelectorAll('h1,h2,h3,p')].find((x) => x.textContent.includes(sel));
-    if (!e) return scrollY;
-    const antes = scrollY;
-    e.scrollIntoView({ block: donde });
-    const y = scrollY;
-    scrollTo(0, antes);
-    return y;
-  }, { sel, donde });
+const nav = (p, t) => p.locator('nav[aria-label="Navegación de la app"] a', { hasText: t });
+const abrir = async (p, url) => {
+  await p.goto(BASE + url, { waitUntil: 'load' });
+  await p.evaluate(() => document.fonts.ready);
+  await espera(1500);
+};
 
-async function abrirDemo(p, escena) {
-  await p.goto(`${BASE}/demo${escena > 1 ? `#escena-${escena}` : ''}`, { waitUntil: 'networkidle0' });
-  await p.evaluate(CURSOR);
-  await espera(800);
-}
-
-/** Cada toma: qué hacer mientras se graba. */
+/** Cada toma: prepara y regresa lo que se hace mientras se graba. */
 const TOMAS = {
   async T1(p) {
-    await p.goto(BASE + '/', { waitUntil: 'networkidle0' });
-    await p.evaluate(CURSOR);
-    await espera(400);
+    await abrir(p, '/');
+    await espera(600);
     return async () => {
-      await mover(p, 700, 420, 900);
-      await espera(1600);
-      await bajar(p, await yDe(p, '73.5%'), 3200);
-      await espera(1800);
-      await bajar(p, await yDe(p, '#calculadora', 'center'), 2600);
-      await mover(p, 1100, 640, 900);
-      await espera(2000);
+      await mover(p, 507, 373, 900);
+      await espera(2200);
+      await deslizar(p.getByText('73.5%').first(), 'center', 2600);
+      await espera(2800);
+      await deslizar(p.locator('#calculadora'), 'center', 2200);
+      await mover(p, 1000, 600, 900);
+      await espera(3500);
     };
   },
   async T2(p) {
-    await abrirDemo(p, 1);
+    await abrir(p, '/app?source=pwa');
     return async () => {
-      await espera(800);
-      await clic(p, 'Modo presentación', { pausa: 1400 });
-      await clic(p, 'Buscar por oficio', { selector: 'input[type=search]', pausa: 300 });
-      await p.keyboard.type('herrero', { delay: 140 });
-      await espera(1600);
-      await clic(p, 'Herrería Quiroz', { selector: 'article, li [role=button], button, a', pausa: 2200 });
-      await mover(p, 960, 760, 1200);
-      await espera(2600);
+      await espera(1800);
+      await tocar(p, p.getByRole('button', { name: /Busco un especialista/ }), 2000);
+      await deslizar(p.getByText('Cerca de ti'), 'start', 1400);
+      await espera(2200);
     };
   },
   async T3(p) {
-    await abrirDemo(p, 2);
+    await abrir(p, '/app/cliente?source=pwa');
     return async () => {
-      await clic(p, 'Modo presentación', { pausa: 1000 });
-      await espera(1200);
-      await clic(p, 'Enviar mensaje', { pausa: 3800 });
-      await mover(p, 1000, 500, 900);
-      await espera(1800);
+      const buscador = p.getByRole('searchbox');
+      await espera(500);
+      await tocar(p, buscador, 300);
+      await p.keyboard.type('herrero', { delay: 130 });
+      await espera(500);
+      await p.keyboard.press('Enter');
+      await espera(2200);
+      await tocar(p, p.getByRole('heading', { name: 'Herrería Quiroz' }).first(), 1900);
+      await deslizar(p.locator('#servicios'), 'start', 1100);
+      await espera(1100);
+      await tocar(p, p.getByRole('link', { name: /Ver servicio/ }).first(), 1900);
+      await deslizar(p.getByRole('button', { name: 'Solicitar este paquete' }), 'center', 1300);
+      await espera(900);
+      await tocar(p, p.getByRole('button', { name: 'Regresar' }), 900);
+      await deslizar(p.getByRole('link', { name: 'Pedir cotización' }), 'center', 800);
+      await tocar(p, p.getByRole('link', { name: 'Pedir cotización' }), 1500);
     };
   },
   async T4(p) {
-    await abrirDemo(p, 3);
+    await abrir(p, '/chat/herreria-quiroz?source=pwa');
+    // El chat abre al final; se regresa al principio para ver llegar la conversación.
+    await p.getByRole('log').evaluate((e) => (e.scrollTop = 0));
     return async () => {
-      await clic(p, 'Modo presentación', { pausa: 1000 });
-      await espera(1400);
-      await clic(p, 'Armar oferta', { pausa: 2600 }).catch(() => clic(p, 'oferta', { pausa: 2600 }));
-      await mover(p, 960, 600, 900);
-      await espera(1500);
-      await clic(p, 'Enviar oferta', { pausa: 3500 });
-      await espera(1500);
+      await espera(1300);
+      await deslizar(p.getByText('Oferta personalizada').first(), 'start', 2600);
+      await espera(2000);
+      await deslizar(p.getByRole('button', { name: 'Aceptar y pagar anticipo' }), 'center', 1600);
+      await espera(1200);
     };
   },
   async T5(p) {
-    await abrirDemo(p, 4);
+    await abrir(p, '/chat/herreria-quiroz?source=pwa');
     return async () => {
-      await clic(p, 'Modo presentación', { pausa: 1000 });
-      await espera(1200);
-      // Solo señala el botón: no se toca el interruptor de cobro real ni se paga.
-      const b = await p.evaluate(() => {
-        const e = [...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Aceptar y pagar anticipo');
-        const r = e.getBoundingClientRect();
-        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
-      });
-      await mover(p, b.x, b.y, 1400);
-      await espera(4500);
+      const b = p.getByRole('button', { name: 'Aceptar y pagar anticipo' });
+      await espera(500);
+      const c = await b.boundingBox();
+      await mover(p, c.x + c.width / 2, c.y + c.height / 2, 1400); // solo se señala: no se paga
+      await espera(3000);
     };
   },
   async T6(p) {
-    await abrirDemo(p, 5);
+    await abrir(p, '/app/perfil?source=pwa');
     return async () => {
-      await clic(p, 'Modo presentación', { pausa: 1200 });
-      await espera(2600);
-      await clic(p, 'Mi QR', { pausa: 3200 });
-      await clic(p, 'Mi panel', { pausa: 3600 });
-      await mover(p, 960, 520, 900);
+      await espera(900);
+      await tocar(p, p.getByRole('button', { name: 'Cambiar a especialista' }), 3000);
+      await tocar(p, nav(p, 'Pedidos'), 1600);
+      await deslizar(p.getByRole('heading', { name: 'Barandal de escalera' }), 'center', 1100);
       await espera(1200);
+      await tocar(p, nav(p, 'Cobros'), 2600);
+      await tocar(p, nav(p, 'Perfil'), 900);
+      await tocar(p, p.getByRole('link', { name: 'Mi QR de presentación' }), 1800);
+      await deslizar(p.getByText('Escanea y mira mi trabajo'), 'center', 1100);
+      await espera(2000);
     };
   },
   async T7(p) {
-    await p.goto(BASE + '/#codi', { waitUntil: 'networkidle0' });
-    await p.evaluate(CURSOR);
-    await p.evaluate(() => scrollTo(0, Math.max(0, scrollY - 500)));
+    await abrir(p, '/');
+    await deslizar(p.locator('#calculadora'), 'center', 10);
     await espera(600);
     return async () => {
-      await bajar(p, await yDe(p, '#codi', 'start'), 1800);
-      await mover(p, 960, 560, 1000);
-      await espera(4000);
-      await mover(p, 1290, 900, 1400);
-      await espera(2600);
-    };
-  },
-  async T8(p) {
-    // "App instalada": ventana sin barra del navegador, tamaño de celular, abierta desde start_url.
-    await p.goto(BASE + '/?source=pwa', { waitUntil: 'networkidle0' });
-    await p.evaluate(CURSOR);
-    await p.evaluate(() => document.documentElement.classList.add('pwa-instalada'));
-    return async () => {
-      await espera(1500);
-      await clic(p, 'Busco un especialista', { pausa: 2600 });
-      await p.evaluate(() => document.documentElement.classList.add('pwa-instalada'));
-      await espera(2500);
+      await deslizar(p.locator('#codi'), 'start', 2200);
+      await mover(p, 640, 507, 1200);
+      await espera(2200);
+      await mover(p, 933, 413, 900);
+      await espera(1200);
     };
   },
 };
 
+const APP = ['T2', 'T3', 'T4', 'T5', 'T6'];
 const pedidas = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(TOMAS);
-const navegador = await puppeteer.launch({
-  executablePath: CHROME,
-  headless: true,
-  args: ['--hide-scrollbars', '--force-color-profile=srgb', '--window-size=1920,1080'],
-});
+mkdirSync(`${DIR}tomas`, { recursive: true });
+
 for (const id of pedidas) {
-  const p = await navegador.newPage();
-  const movil = id === 'T8';
-  // Sin pantalla completa real: el modo presentación se activa igual y la captura no cambia de tamaño.
-  await p.evaluateOnNewDocument(() => { Element.prototype.requestFullscreen = () => Promise.resolve(); });
-  await p.setViewport(movil ? { width: 430, height: 932, deviceScaleFactor: 2, isMobile: true, hasTouch: false } : { width: 1920, height: 1080, deviceScaleFactor: 1 });
-  if (movil) await p.emulateMediaFeatures([{ name: 'display-mode', value: 'standalone' }]).catch(() => {});
-  pos = { x: movil ? 215 : 960, y: movil ? 466 : 540 };
+  const movil = APP.includes(id);
+  const navegador = await chromium.launch({
+    channel: 'chrome',
+    args: ['--hide-scrollbars', '--force-color-profile=srgb', ...(movil ? ['--force-device-scale-factor=3'] : ['--force-device-scale-factor=1.5'])],
+  });
+  const ctx = await navegador.newContext(
+    movil
+      ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, locale: 'es-MX', timezoneId: 'America/Mexico_City' }
+      : { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, locale: 'es-MX', timezoneId: 'America/Mexico_City' },
+  );
+  if (movil)
+    await ctx.addInitScript(() => {
+      const m = window.matchMedia.bind(window);
+      window.matchMedia = (q) =>
+        q.includes('display-mode: standalone') ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : m(q);
+    });
+  await ctx.addInitScript(PUNTERO(movil));
+  const p = await ctx.newPage();
+  pos = movil ? { x: 195, y: 700 } : { x: 640, y: 360 };
   const accion = await TOMAS[id](p);
-  const grabacion = await p.screencast({ path: `${SALIDA}${id}.webm` });
-  const t0 = Date.now();
+
+  const cuadros = `${DIR}tmp/cuadros/${id}`;
+  rmSync(cuadros, { recursive: true, force: true });
+  mkdirSync(cuadros, { recursive: true });
+  const cdp = await ctx.newCDPSession(p);
+  const lista = [];
+  cdp.on('Page.screencastFrame', ({ data, metadata, sessionId }) => {
+    const nombre = `${String(lista.length).padStart(5, '0')}.jpg`;
+    writeFileSync(`${cuadros}/${nombre}`, Buffer.from(data, 'base64'));
+    lista.push([nombre, metadata.timestamp]);
+    cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 92, maxWidth: 3000, maxHeight: 3000, everyNthFrame: 1 });
+  await espera(300);
   await accion();
-  await grabacion.stop();
-  console.log(`${id}: ${((Date.now() - t0) / 1000).toFixed(1)} s`);
-  await p.close();
+  const fin = Date.now() / 1000;
+  await cdp.send('Page.stopScreencast');
+  await navegador.close();
+
+  // Cada cuadro dura hasta que llega el siguiente.
+  const guion = lista.map(([n, t], i) => `file '${n}'\nduration ${Math.max(0.001, (lista[i + 1]?.[1] ?? Math.max(fin, t + 0.04)) - t).toFixed(4)}`);
+  guion.push(`file '${lista.at(-1)[0]}'`);
+  writeFileSync(`${cuadros}/lista.txt`, guion.join('\n'));
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', `${cuadros}/lista.txt`,
+    '-vf', 'fps=30,scale=trunc(iw/2)*2:trunc(ih/2)*2,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '17', `${DIR}tomas/${id}.mp4`]);
+  const info = execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'stream=width,height:format=duration', '-of', 'csv=p=0', `${DIR}tomas/${id}.mp4`]).toString();
+  console.log(id, lista.length, 'cuadros →', info.trim().replace(/\s+/g, ' '));
 }
-await navegador.close();

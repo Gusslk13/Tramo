@@ -1,26 +1,24 @@
 """
 Arma el video de entrega de Tramo con ffmpeg a partir de video/guion.json.
 
-    python video/armar.py            (o video/armar.ps1 en Windows, video/armar.sh en Git Bash)
+    powershell -File video/armar.ps1            versión final   → video/tramo-final.mp4
+    powershell -File video/armar.ps1 -Borrador  con huecos      → video/tramo-borrador.mp4
 
-Qué usa, si existe:
-  video/tomas/T1.mp4 … T8.mp4                     tomas web (ver grabar-tomas.mjs)
-  video/tomas-gustavo/G1-compu-genera-qr.*        tus tomas (mp4, mov, mkv o webm)
-  video/tomas-gustavo/G2-celular-paga.*
-  video/tomas-gustavo/G3-compu-pago-verificado.*
-  video/tomas-gustavo/G4-celular-app-instalada.*  (opcional, reemplaza a T8)
-  video/voz/bloque-1.* … bloque-5.*               tu narración por bloque (wav, mp3 o m4a)
-  video/musica.*                                  música libre de derechos (opcional, volumen bajo)
-Lo que falte se cubre: tomas de Gustavo → tarjeta negra "AQUÍ VA LA TOMA…"; voz → silencio.
-
-Sale video/salida/tramo-hackaton-2026.mp4 (H.264 1080p, 30 fps, AAC, preset veryfast).
+Qué usa:
+  video/tomas/T1.mp4 … T7.mp4          tomas web (ver grabar-tomas.mjs)
+  video/tomas-gustavo/G1*, G2*, G3*    tus tomas (mp4, mov, mkv, webm o m4v)
+  video/voz/bloque-1 … bloque-5        narración por bloque (wav, mp3, m4a); sin ella queda en silencio
+  video/musica.*                       música libre de derechos (opcional, muy baja)
+  video/recortes.json                  opcional: desde qué segundo empezar una toma tuya, {"G2": {"inicio": 4.5}}
 """
-import json, os, re, shutil, subprocess, sys
+import glob, json, os, shutil, subprocess, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 TMP = os.path.join(AQUI, 'tmp', 'armado')
 SALIDA = os.path.join(AQUI, 'salida')
-FINAL = os.path.join(SALIDA, 'tramo-hackaton-2026.mp4')
+FINAL = os.path.join(AQUI, 'tramo-borrador.mp4' if '--borrador' in sys.argv else 'tramo-final.mp4')
+# Marco de celular: pantalla de 416x900 centrada.
+PW, PH, PX, PY = 416, 900, 752, 30
 W, H, FPS = 1920, 1080, 30
 FUNDIDO = 0.3
 FUENTE = 'C:/Windows/Fonts/arialbd.ttf' if os.name == 'nt' else '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -97,7 +95,7 @@ def hueco(seg, salida):
     d = seg['dur']
     t1 = texto_a_archivo(f"{seg['id']}-h1.txt", f"AQUÍ VA LA TOMA {seg['id']} DE GUSTAVO")
     t2 = texto_a_archivo(f"{seg['id']}-h2.txt", seg.get('descripcion', ''))
-    t3 = texto_a_archivo(f"{seg['id']}-h3.txt", f"Duración: {d:g} s  ·  archivo: {seg['archivo']}.mp4")
+    t3 = texto_a_archivo(f"{seg['id']}-h3.txt", f"Duración: {d:g} s  ·  video/tomas-gustavo/{seg['id']}.mp4")
     f = (f"drawtext=fontfile='{ruta_ff(FUENTE)}':textfile='{t1}':fontsize=72:fontcolor=white:x=(w-tw)/2:y=h/2-120,"
          f"drawtext=fontfile='{ruta_ff(FUENTE_NORMAL)}':textfile='{t2}':fontsize=40:fontcolor=0xCCCCCC:x=(w-tw)/2:y=h/2+10,"
          f"drawtext=fontfile='{ruta_ff(FUENTE_NORMAL)}':textfile='{t3}':fontsize=34:fontcolor=0x4FD1C5:x=(w-tw)/2:y=h/2+90")
@@ -105,28 +103,60 @@ def hueco(seg, salida):
        '-t', str(d), *CODEC, salida)
 
 
-def toma(origen, d, salida):
-    """Ajusta cualquier clip a 1920x1080, 30 fps y exactamente d segundos."""
-    largo = duracion(origen) or d
-    velocidad = min(max(largo / d, 1.0), 1.6)  # acelera hasta 1.6x si sobra; si falta, congela el final
-    vertical = False
+def medidas(ruta):
     r = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height',
-                        '-of', 'csv=p=0', origen], capture_output=True, text=True)
+                        '-of', 'csv=p=0', ruta], capture_output=True, text=True)
     try:
-        ancho, alto = map(int, r.stdout.strip().split(',')[:2])
-        vertical = alto > ancho
+        return tuple(map(int, r.stdout.strip().split(',')[:2]))
     except ValueError:
-        pass
-    if vertical:  # celular: centrado sobre azul claro de Tramo
-        encuadre = f"scale=-2:{H - 80},pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0xEEF1FD"
+        return (W, H)
+
+
+def marco():
+    """Fondo con los colores de la marca, cuerpo del celular y máscara de la pantalla."""
+    from PIL import Image, ImageDraw
+    fondo = Image.new('RGB', (W, H), (238, 241, 253))
+    d = ImageDraw.Draw(fondo)
+    d.ellipse((-260, 640, 460, 1360), fill=(220, 226, 251))
+    d.ellipse((1520, -300, 2200, 380), fill=(220, 240, 236))
+    d.rounded_rectangle((PX - 14, PY - 14, PX + PW + 14, PY + PH + 14), radius=62, fill=(11, 14, 26))
+    fondo.save(os.path.join(TMP, 'fondo.png'))
+    mascara = Image.new('L', (PW, PH), 0)
+    ImageDraw.Draw(mascara).rounded_rectangle((0, 0, PW - 1, PH - 1), radius=48, fill=255)
+    mascara.save(os.path.join(TMP, 'mascara.png'))
+
+
+def toma(origen, seg, salida, recorte):
+    """Ajusta un clip a exactamente seg['dur'] segundos sin acelerones: poco ajuste de velocidad y recorte."""
+    d = seg['dur']
+    largo = duracion(origen) or d
+    tope = 1.15 if seg['tipo'] == 'gustavo' else 1.4
+    velocidad = min(max(largo / d, 1.0), tope)  # si falta material, se congela el último cuadro
+    usado = d * velocidad
+    inicio = recorte.get('inicio', max(0.0, largo - usado) if seg.get('ancla') == 'fin' else 0.0)
+    if largo > usado + 0.5:
+        print(f"    {seg['id']}: uso del segundo {inicio:.1f} al {inicio + usado:.1f} de {largo:.1f}")
+    tiempo = (f"setpts=(PTS-STARTPTS)/{velocidad:.4f},fps={FPS},tpad=stop_mode=clone:stop_duration={d},"
+              f"trim=duration={d},setpts=PTS-STARTPTS")
+    ancho, alto = medidas(origen)
+    entrada = ['-ss', f'{inicio:.2f}', '-i', origen]
+    if alto > ancho:  # celular: dentro del marco
+        grafo = (f"[0:v]{tiempo},scale={PW}:{PH}:force_original_aspect_ratio=decrease,"
+                 f"pad={PW}:{PH}:(ow-iw)/2:(oh-ih)/2:color=black,format=rgba[s];"
+                 f"[s][2:v]alphamerge[p];[1:v][p]overlay={PX}:{PY}:shortest=1")
+        if seg.get('rotulo'):
+            t = texto_a_archivo(f"{seg['id']}-r.txt", seg['rotulo'])
+            grafo += (f",drawtext=fontfile='{ruta_ff(FUENTE)}':textfile='{t}':fontsize=58:fontcolor=0x1D3BC1:"
+                      f"x=({PX}-14-tw)/2:y=(h-th)/2-60")
+        entrada += ['-loop', '1', '-framerate', str(FPS), '-i', 'fondo.png',
+                    '-loop', '1', '-framerate', str(FPS), '-i', 'mascara.png']
     else:
-        encuadre = f"scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=white"
-    vf = (f"setpts=PTS/{velocidad:.4f},fps={FPS},{encuadre},setsar=1,tpad=stop_mode=clone:stop_duration={d},"
-          f"trim=duration={d},setpts=PTS-STARTPTS,{fundidos(d)},format=yuv420p")
-    ff('-i', origen, '-an', '-vf', vf, '-t', str(d), *CODEC, salida)
+        grafo = f"[0:v]{tiempo},scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=white"
+    grafo += f",setsar=1,{fundidos(d)},format=yuv420p[v]"
+    ff(*entrada, '-filter_complex', grafo, '-map', '[v]', '-an', '-t', str(d), *CODEC, salida)
 
 
-def partir(texto, maximo=62):
+def partir(texto, maximo=60):
     """Corta una frase en trozos legibles (máximo ~2 líneas de subtítulo)."""
     if len(texto) <= maximo:
         return [texto]
@@ -168,23 +198,27 @@ def main():
     os.makedirs(TMP)
     os.makedirs(SALIDA, exist_ok=True)
 
+    marco()
+    ruta_recortes = os.path.join(AQUI, 'recortes.json')
+    recortes = json.load(open(ruta_recortes, encoding='utf-8-sig')) if os.path.exists(ruta_recortes) else {}
     partes, faltan = [], []
     for i, seg in enumerate(guion['segmentos']):
         destino = os.path.join(TMP, f'{i:02}-{seg["id"]}.mp4')
         if seg['tipo'] == 'tarjeta':
             tarjeta(seg, destino)
         elif seg['tipo'] == 'gustavo':
-            origen = buscar(seg['archivo'], EXT_VIDEO)
-            if origen:
-                toma(origen, seg['dur'], destino)
+            hay = sorted(p for p in glob.glob(os.path.join(AQUI, 'tomas-gustavo', seg['id'] + '*'))
+                         if p.lower().endswith(EXT_VIDEO))
+            if hay:
+                toma(hay[0], seg, destino, recortes.get(seg['id'], {}))
             else:
-                faltan.append(f"{seg['id']} ({seg['archivo']}.mp4, {seg['dur']:g} s)")
+                faltan.append(f"{seg['id']} ({seg['dur']:g} s)")
                 hueco(seg, destino)
         else:
-            origen = (seg.get('reemplazo') and buscar(seg['reemplazo'], EXT_VIDEO)) or buscar(seg['archivo'], EXT_VIDEO)
-            if not origen:
-                sys.exit(f"Falta la toma {seg['archivo']}. Corre primero: node video/grabar-tomas.mjs")
-            toma(origen, seg['dur'], destino)
+            origen = os.path.join(AQUI, 'tomas', seg['id'] + '.mp4')
+            if not os.path.exists(origen):
+                sys.exit(f"Falta {origen}. Corre primero: node video/grabar-tomas.mjs")
+            toma(origen, seg, destino, recortes.get(seg['id'], {}))
         partes.append(destino)
         print(f"  {seg['id']:<14} {seg['dur']:>5g} s")
 
@@ -217,12 +251,19 @@ def main():
     srt(guion['bloques'], os.path.join(TMP, 'subtitulos.srt'))
     shutil.copy(os.path.join(TMP, 'subtitulos.srt'), os.path.join(SALIDA, 'subtitulos.srt'))
     estilo = ('FontName=Arial,FontSize=15,Bold=1,PrimaryColour=&H00FFFFFF,BackColour=&H99000000,'
-              'BorderStyle=3,Outline=6,Shadow=0,MarginV=28,Alignment=2')
+              'BorderStyle=3,Outline=6,Shadow=0,MarginV=7,Alignment=2')
     ff('-i', 'imagen.mp4', '-i', 'audio.m4a', '-vf', f"subtitles=subtitulos.srt:force_style='{estilo}'",
        '-map', '0:v', '-map', '1:a', *CODEC, '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart',
        '-t', f'{total}', FINAL)
 
-    print(f'\nListo: {FINAL}  ({duracion(FINAL):.1f} s)')
+    largo = duracion(FINAL)
+    if largo >= 180:
+        sys.exit(f'El video dura {largo:.1f} s y el máximo son 180. Acorta algo en guion.json.')
+    for b in guion['bloques']:
+        voz = buscar(f"voz/bloque-{b['n']}", EXT_AUDIO)
+        if voz and duracion(voz) > b['fin'] - b['inicio']:
+            print(f"AVISO: tu bloque {b['n']} dura {duracion(voz):.1f} s y caben {b['fin'] - b['inicio']} s; se encima con el siguiente.")
+    print(f'\nListo: {FINAL}  ({largo:.1f} s)')
     if faltan:
         print('Huecos con tarjeta negra (faltan tus tomas):\n  - ' + '\n  - '.join(faltan))
     if not any(buscar(f"voz/bloque-{b['n']}", EXT_AUDIO) for b in guion['bloques']):
