@@ -70,7 +70,7 @@ export function FieldsDemo() {
         etiqueta="Monto de la etapa"
         prefijo="$"
         inputMode="numeric"
-        placeholder="4,960"
+        placeholder="4,000"
         value={monto}
         onChange={(e) => setMonto(e.target.value.replace(/[^\d.-]/g, ''))}
         error={error}

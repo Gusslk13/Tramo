@@ -3,8 +3,8 @@
 export const especialistaEjemplo = {
   nombre_negocio: 'Herrería Quiroz',
   titular: 'Ramiro Quiroz',
-  por_cobrar: 9940,
-  cobrado_mes: 4960,
+  por_cobrar: 10500,
+  cobrado_mes: 4000,
   trabajos_activos: 2,
   pagos_codi: 38,
 };
@@ -37,8 +37,8 @@ export const trabajosActivos: TrabajoActivo[] = [
     id: 'ta1',
     titulo: 'Portón corredizo 3.5 m',
     cliente: 'Cliente de ejemplo',
-    monto_total: 12400,
-    pagado: 4960,
+    monto_total: 12000,
+    pagado: 4000,
     accion: 'Esperando que el cliente revise la Etapa 2',
     estado: 'en_revision',
   },
@@ -75,8 +75,7 @@ export interface CobroHistorial {
 
 /** Cobros de demostración, del más reciente al más antiguo. */
 export const historialCobros: CobroHistorial[] = [
-  { folio: 'TR-000128', fecha: '2026-12-01', cliente: 'Cliente de ejemplo', concepto: 'Portón corredizo 3.5 m', etapa: 'Fabricación', monto: 4960, referencia: '4821907' },
-  { folio: 'TR-000121', fecha: '2026-11-28', cliente: 'Cliente de ejemplo', concepto: 'Portón corredizo 3.5 m', etapa: 'Anticipo', monto: 4960, referencia: '4819002' },
+  { folio: 'TR-000121', fecha: '2026-11-28', cliente: 'Cliente de ejemplo', concepto: 'Portón corredizo 3.5 m', etapa: 'Anticipo y material', monto: 4000, referencia: '4819002' },
   { folio: 'TR-000117', fecha: '2026-11-22', cliente: 'Cliente de ejemplo', concepto: 'Barandal de escalera', etapa: 'Armado', monto: 2500, referencia: '4801176' },
   { folio: 'TR-000109', fecha: '2026-11-15', cliente: 'Cliente de ejemplo', concepto: 'Barandal de escalera', etapa: 'Anticipo', monto: 2500, referencia: '4790452' },
   { folio: 'TR-000094', fecha: '2026-11-02', cliente: 'Cliente de ejemplo', concepto: 'Reja de ventana', etapa: 'Pago único', monto: 1800, referencia: '4770311' },
