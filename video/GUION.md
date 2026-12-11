@@ -60,15 +60,30 @@ Graba un archivo por bloque en `video/voz/`: `bloque-1.m4a` … `bloque-5.m4a`. 
 | 4 | 2:00–2:34 | 34 s |
 | 5 | 2:34–2:50 | 16 s |
 
-**1. El problema.** En México, a un herrero o a un plomero se le contrata por WhatsApp y se le paga en efectivo. Y dar un anticipo da desconfianza. El 73.5% de la gente todavía paga en efectivo las compras de más de 500 pesos. Y cobrar con terminal un trabajo de doce mil pesos le cuesta al especialista unos 487.
+**1. El problema** · `video/voz/bloque-1.m4a` · máx. 20 s
+> En pantalla: La portada: el título, el dato del 73.5% y la calculadora con los $487.
 
-**2. La app del cliente.** Por eso hicimos Tramo: contratas por etapas y pagas conforme avanza el trabajo. Se instala como app. Entras y dices que buscas un especialista. Escribes «herrero», abres Herrería Quiroz y ves su trabajo, sus servicios y sus paquetes. Le pides cotización por el chat. Y te llega una oferta personalizada: 12,000 pesos en tres etapas. Cada etapa se paga hasta que la revisas. Para empezar, solo hay que pagar el anticipo.
+En México, a un herrero o a un plomero se le contrata por WhatsApp, y se le paga en efectivo. (pausa) Dar un anticipo da desconfianza. El 73.5% todavía paga así. Y con terminal, en un trabajo de doce mil pesos, el especialista pierde unos 487. (pausa)
 
-**3. El cobro real.** Y ahora, un cobro de verdad. Con el cobro real encendido, Tramo le pide a Pey un cobro CoDi de un peso y muestra el código QR. En mi celular abro la app del banco, escaneo el código y autorizo. El dinero va directo de mi cuenta a la cuenta que cobra. Tramo nunca lo toca. Cuando el banco lo confirma, Pey le avisa a Tramo. Y la app cambia sola: pago confirmado, con su recibo.
+**2. La app del cliente** · `video/voz/bloque-2.m4a` · máx. 45 s
+> En pantalla: La app en un celular: bienvenida, búsqueda de «herrero», perfil de Herrería Quiroz, servicios y paquetes, el chat con la oferta de $12,000.
 
-**4. El especialista y la integración.** Del otro lado, el especialista ve que cayó su pago, cuánto lleva cobrado y cuánto le falta. Ve las etapas de cada pedido con su estado, sus cobros y su código QR. Por dentro, el cobro se crea con POST /codi/qr. Pey avisa con un webhook firmado, que verificamos antes de creerle. Si el aviso tarda, consultamos GET /transaction. Cada pago se registra una sola vez, y Tramo nunca toca el dinero.
+Por eso hicimos Tramo: contratas por etapas, y pagas conforme avanza el trabajo. (pausa) Se instala como app. Entras, y eliges «busco un especialista». Escribes «herrero», abres Herrería Quiroz, y ves sus trabajos, sus servicios y sus paquetes. (pausa) Le pides cotización por el chat, y te llega su oferta: doce mil pesos, en tres etapas. Anticipo y material, fabricación e instalación. Cada etapa se paga hasta que la revisas. (pausa) Para empezar, pagamos el anticipo.
 
-**5. Cierre.** Funciona en la web, como app y en Google Play, en prueba interna. Cobrar con Tramo es gratis, sin comisión. Nuestra hipótesis, que validaremos con especialistas: ingresos por un plan Pro con perfil destacado, varios trabajadores y reportes de cobros. Tramo: paga conforme avanza el trabajo.
+**3. El cobro real** · `video/voz/bloque-3.m4a` · máx. 55 s
+> En pantalla: Tarjeta «Cobro REAL con CoDi vía Pey · $1.00», y luego tus tomas: el QR en la compu, tu celular pagando, y la app que cambia sola a «Pago confirmado».
+
+Y ahora, un cobro de verdad. (pausa) Enciendo el cobro real, y Tramo le pide a Pey [pei] un cobro CoDi [codi] de un peso. Aparece el código QR. (pausa) En mi celular abro la app de mi banco, escaneo el código, y autorizo el pago. (pausa) El dinero va directo de mi cuenta a la cuenta que cobra. Tramo nunca lo toca. (pausa) Cuando el banco lo confirma, Pey le avisa a Tramo. (pausa) Y la app cambia sola: pago confirmado, con su recibo.
+
+**4. El especialista y la integración** · `video/voz/bloque-4.m4a` · máx. 34 s
+> En pantalla: La app del especialista: Inicio con «Cayó tu pago», Pedidos con sus etapas, Cobros y su QR. Luego la sección «El dinero viaja con CoDi y Pey».
+
+Del otro lado, el especialista ve que le cayó su pago, cuánto lleva cobrado, y cuánto le falta. (pausa) Ve las etapas de cada pedido con su estado, sus cobros y su código QR. (pausa) Por dentro, Tramo crea el cobro con POST /codi/qr [post, diagonal codi, diagonal cu-erre]. Pey avisa con un webhook firmado, y lo verificamos antes de creerle. Si tarda, consultamos GET /transaction [get, diagonal transaction]. Cada pago se registra una sola vez. Y Tramo nunca toca el dinero.
+
+**5. Cierre** · `video/voz/bloque-5.m4a` · máx. 16 s
+> En pantalla: Tarjeta final: el logo, tramo-ten.vercel.app/demo y «Hackatón México 2026».
+
+Funciona en web, como app y en Google Play, en prueba interna. (pausa) Cobrar es gratis, sin comisión. Hipótesis por validar con especialistas: plan Pro con perfil destacado, varios trabajadores y reportes. Tramo: paga conforme avanza el trabajo.
 
 > El plan Pro es una hipótesis por validar; no menciones precios. Si cambias texto, edita `guion.json`: de ahí salen los subtítulos.
 

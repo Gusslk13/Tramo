@@ -1,57 +1,165 @@
 {
   "nota": "Fuente única del video: orden, duración de cada parte y narración por bloque. Después de cambiarlo, vuelve a correr video/armar.ps1.",
   "segmentos": [
-    { "id": "tarjeta-inicio", "tipo": "tarjeta", "dur": 3, "estilo": "claro", "titulo": "Tramo", "texto": "paga conforme avanza el trabajo, con CoDi" },
-    { "id": "T1", "tipo": "toma", "dur": 17 },
-    { "id": "T2", "tipo": "toma", "dur": 9, "celular": true, "rotulo": "La app" },
-    { "id": "T3", "tipo": "toma", "dur": 21, "celular": true, "rotulo": "Cliente" },
-    { "id": "T4", "tipo": "toma", "dur": 10, "celular": true, "rotulo": "Cliente" },
-    { "id": "T5", "tipo": "toma", "dur": 5, "celular": true, "rotulo": "Cliente" },
-    { "id": "tarjeta-cobro", "tipo": "tarjeta", "dur": 3, "estilo": "oscuro", "titulo": "Cobro REAL con CoDi vía Pey", "texto": "$1.00" },
-    { "id": "G1", "tipo": "gustavo", "dur": 15, "ancla": "fin", "descripcion": "La app paga el anticipo con cobro real: aparece el QR de $1.00" },
-    { "id": "G2", "tipo": "gustavo", "dur": 22, "ancla": "fin", "rotulo": "Mi banco", "descripcion": "Tu celular escanea el QR, autorizas y llega la notificación de CoDi" },
-    { "id": "G3", "tipo": "gustavo", "dur": 15, "ancla": "inicio", "descripcion": "La app cambia sola a pago confirmado y abres el recibo" },
-    { "id": "T6", "tipo": "toma", "dur": 24, "celular": true, "rotulo": "Especialista" },
-    { "id": "T7", "tipo": "toma", "dur": 10 },
-    { "id": "tarjeta-final", "tipo": "tarjeta", "dur": 16, "estilo": "claro", "titulo": "Tramo", "texto": "tramo-ten.vercel.app/demo\nHackatón México 2026" }
+    {
+      "id": "tarjeta-inicio",
+      "tipo": "tarjeta",
+      "dur": 3,
+      "estilo": "claro",
+      "titulo": "Tramo",
+      "texto": "paga conforme avanza el trabajo, con CoDi"
+    },
+    {
+      "id": "T1",
+      "tipo": "toma",
+      "dur": 17
+    },
+    {
+      "id": "T2",
+      "tipo": "toma",
+      "dur": 9,
+      "celular": true,
+      "rotulo": "La app"
+    },
+    {
+      "id": "T3",
+      "tipo": "toma",
+      "dur": 21,
+      "celular": true,
+      "rotulo": "Cliente"
+    },
+    {
+      "id": "T4",
+      "tipo": "toma",
+      "dur": 10,
+      "celular": true,
+      "rotulo": "Cliente"
+    },
+    {
+      "id": "T5",
+      "tipo": "toma",
+      "dur": 5,
+      "celular": true,
+      "rotulo": "Cliente"
+    },
+    {
+      "id": "tarjeta-cobro",
+      "tipo": "tarjeta",
+      "dur": 3,
+      "estilo": "oscuro",
+      "titulo": "Cobro REAL con CoDi vía Pey",
+      "texto": "$1.00"
+    },
+    {
+      "id": "G1",
+      "tipo": "gustavo",
+      "dur": 15,
+      "ancla": "fin",
+      "descripcion": "La app paga el anticipo con cobro real: aparece el QR de $1.00"
+    },
+    {
+      "id": "G2",
+      "tipo": "gustavo",
+      "dur": 22,
+      "ancla": "fin",
+      "rotulo": "Mi banco",
+      "descripcion": "Tu celular escanea el QR, autorizas y llega la notificación de CoDi"
+    },
+    {
+      "id": "G3",
+      "tipo": "gustavo",
+      "dur": 15,
+      "ancla": "inicio",
+      "descripcion": "La app cambia sola a pago confirmado y abres el recibo"
+    },
+    {
+      "id": "T6",
+      "tipo": "toma",
+      "dur": 24,
+      "celular": true,
+      "rotulo": "Especialista"
+    },
+    {
+      "id": "T7",
+      "tipo": "toma",
+      "dur": 10
+    },
+    {
+      "id": "tarjeta-final",
+      "tipo": "tarjeta",
+      "dur": 16,
+      "estilo": "claro",
+      "titulo": "Tramo",
+      "texto": "tramo-ten.vercel.app/demo\nHackatón México 2026"
+    }
   ],
   "bloques": [
-    { "n": 1, "inicio": 0, "fin": 20, "tema": "El problema", "texto": [
-      "En México, a un herrero o a un plomero se le contrata por WhatsApp y se le paga en efectivo.",
-      "Y dar un anticipo da desconfianza.",
-      "El 73.5% de la gente todavía paga en efectivo las compras de más de 500 pesos.",
-      "Y cobrar con terminal un trabajo de doce mil pesos le cuesta al especialista unos 487."
-    ] },
-    { "n": 2, "inicio": 20, "fin": 65, "tema": "La app del cliente", "texto": [
-      "Por eso hicimos Tramo: contratas por etapas y pagas conforme avanza el trabajo.",
-      "Se instala como app. Entras y dices que buscas un especialista.",
-      "Escribes «herrero», abres Herrería Quiroz y ves su trabajo, sus servicios y sus paquetes.",
-      "Le pides cotización por el chat.",
-      "Y te llega una oferta personalizada: 12,000 pesos en tres etapas.",
-      "Cada etapa se paga hasta que la revisas.",
-      "Para empezar, solo hay que pagar el anticipo."
-    ] },
-    { "n": 3, "inicio": 65, "fin": 120, "tema": "El cobro REAL (tus tomas)", "texto": [
-      "Y ahora, un cobro de verdad.",
-      "Con el cobro real encendido, Tramo le pide a Pey un cobro CoDi de un peso y muestra el código QR.",
-      "En mi celular abro la app del banco, escaneo el código y autorizo.",
-      "El dinero va directo de mi cuenta a la cuenta que cobra. Tramo nunca lo toca.",
-      "Cuando el banco lo confirma, Pey le avisa a Tramo.",
-      "Y la app cambia sola: pago confirmado, con su recibo."
-    ] },
-    { "n": 4, "inicio": 120, "fin": 154, "tema": "El especialista y la integración", "texto": [
-      "Del otro lado, el especialista ve que cayó su pago, cuánto lleva cobrado y cuánto le falta.",
-      "Ve las etapas de cada pedido con su estado, sus cobros y su código QR.",
-      "Por dentro, el cobro se crea con POST /codi/qr.",
-      "Pey avisa con un webhook firmado, que verificamos antes de creerle.",
-      "Si el aviso tarda, consultamos GET /transaction.",
-      "Cada pago se registra una sola vez, y Tramo nunca toca el dinero."
-    ] },
-    { "n": 5, "inicio": 154, "fin": 170, "tema": "Cierre", "texto": [
-      "Funciona en la web, como app y en Google Play, en prueba interna.",
-      "Cobrar con Tramo es gratis, sin comisión.",
-      "Nuestra hipótesis, que validaremos con especialistas: ingresos por un plan Pro con perfil destacado, varios trabajadores y reportes de cobros.",
-      "Tramo: paga conforme avanza el trabajo."
-    ] }
+    {
+      "n": 1,
+      "inicio": 0,
+      "fin": 20,
+      "tema": "El problema",
+      "texto": [
+        "En México, a un herrero o a un plomero se le contrata por WhatsApp, y se le paga en efectivo.",
+        "Dar un anticipo da desconfianza.",
+        "El 73.5% todavía paga así.",
+        "Y con terminal, en un trabajo de doce mil pesos, el especialista pierde unos 487."
+      ]
+    },
+    {
+      "n": 2,
+      "inicio": 20,
+      "fin": 65,
+      "tema": "La app del cliente",
+      "texto": [
+        "Por eso hicimos Tramo: contratas por etapas, y pagas conforme avanza el trabajo.",
+        "Se instala como app. Entras, y eliges «busco un especialista».",
+        "Escribes «herrero», abres Herrería Quiroz, y ves sus trabajos, sus servicios y sus paquetes.",
+        "Le pides cotización por el chat, y te llega su oferta: doce mil pesos, en tres etapas.",
+        "Anticipo y material, fabricación e instalación.",
+        "Cada etapa se paga hasta que la revisas.",
+        "Para empezar, pagamos el anticipo."
+      ]
+    },
+    {
+      "n": 3,
+      "inicio": 65,
+      "fin": 120,
+      "tema": "El cobro real",
+      "texto": [
+        "Y ahora, un cobro de verdad.",
+        "Enciendo el cobro real, y Tramo le pide a Pey un cobro CoDi de un peso. Aparece el código QR.",
+        "En mi celular abro la app de mi banco, escaneo el código, y autorizo el pago.",
+        "El dinero va directo de mi cuenta a la cuenta que cobra. Tramo nunca lo toca.",
+        "Cuando el banco lo confirma, Pey le avisa a Tramo.",
+        "Y la app cambia sola: pago confirmado, con su recibo."
+      ]
+    },
+    {
+      "n": 4,
+      "inicio": 120,
+      "fin": 154,
+      "tema": "El especialista y la integración",
+      "texto": [
+        "Del otro lado, el especialista ve que le cayó su pago, cuánto lleva cobrado, y cuánto le falta.",
+        "Ve las etapas de cada pedido con su estado, sus cobros y su código QR.",
+        "Por dentro, Tramo crea el cobro con POST /codi/qr.",
+        "Pey avisa con un webhook firmado, y lo verificamos antes de creerle.",
+        "Si tarda, consultamos GET /transaction.",
+        "Cada pago se registra una sola vez. Y Tramo nunca toca el dinero."
+      ]
+    },
+    {
+      "n": 5,
+      "inicio": 154,
+      "fin": 170,
+      "tema": "Cierre",
+      "texto": [
+        "Funciona en web, como app y en Google Play, en prueba interna.",
+        "Cobrar es gratis, sin comisión.",
+        "Hipótesis por validar con especialistas: plan Pro con perfil destacado, varios trabajadores y reportes.",
+        "Tramo: paga conforme avanza el trabajo."
+      ]
+    }
   ]
 }
