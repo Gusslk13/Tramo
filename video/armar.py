@@ -130,7 +130,7 @@ def toma(origen, seg, salida, recorte):
     """Ajusta un clip a exactamente seg['dur'] segundos sin acelerones: poco ajuste de velocidad y recorte."""
     d = seg['dur']
     largo = duracion(origen) or d
-    tope = 1.15 if seg['tipo'] == 'gustavo' else 1.4
+    tope = 1.15 if seg['tipo'] == 'gustavo' else 1.6
     velocidad = min(max(largo / d, 1.0), tope)  # si falta material, se congela el último cuadro
     usado = d * velocidad
     inicio = recorte.get('inicio', max(0.0, largo - usado) if seg.get('ancla') == 'fin' else 0.0)
@@ -234,14 +234,14 @@ def main():
     for b in guion['bloques']:
         voz = buscar(f"voz/bloque-{b['n']}", EXT_AUDIO)
         if voz:
-            k = len(entradas) // 2
+            k = entradas.count('-i')
             entradas += ['-i', voz]
             ms = int(b['inicio'] * 1000)
             mezcla.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,adelay={ms}|{ms}[v{k}]')
             etiquetas.append(f'[v{k}]')
     musica = buscar('musica', EXT_AUDIO)
     if musica:
-        k = len(entradas) // 2
+        k = entradas.count('-i')
         entradas += ['-stream_loop', '-1', '-i', musica]
         mezcla.append(f'[{k}:a]aresample=48000,aformat=channel_layouts=stereo,volume=0.08,'
                       f'afade=t=out:st={total - 3}:d=3,atrim=duration={total}[m]')
@@ -250,7 +250,13 @@ def main():
     ff(*entradas, '-filter_complex', ';'.join(mezcla), '-map', '[a]', '-t', f'{total}', '-c:a', 'aac', '-b:a', '192k', 'audio.m4a')
 
     # Subtítulos quemados: letra grande y fondo semitransparente.
-    srt(guion['bloques'], os.path.join(TMP, 'subtitulos.srt'))
+    # Los subtítulos duran lo que dura la voz del bloque (si ya existe); si no, todo el bloque.
+    bloques_srt = []
+    for b in guion['bloques']:
+        voz = buscar(f"voz/bloque-{b['n']}", EXT_AUDIO)
+        fin = min(b['fin'], b['inicio'] + duracion(voz) + 0.3) if voz else b['fin']
+        bloques_srt.append({**b, 'fin': fin})
+    srt(bloques_srt, os.path.join(TMP, 'subtitulos.srt'))
     shutil.copy(os.path.join(TMP, 'subtitulos.srt'), os.path.join(SALIDA, 'subtitulos.srt'))
     estilo = ('FontName=Arial,FontSize=15,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H50000000,BackColour=&H50000000,'
               'BorderStyle=3,Outline=6,Shadow=0,MarginV=7,Alignment=2')

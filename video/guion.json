@@ -12,33 +12,33 @@
     {
       "id": "T1",
       "tipo": "toma",
-      "dur": 17
+      "dur": 16
     },
     {
       "id": "T2",
       "tipo": "toma",
-      "dur": 9,
+      "dur": 6,
       "celular": true,
       "rotulo": "La app"
     },
     {
       "id": "T3",
       "tipo": "toma",
-      "dur": 21,
+      "dur": 16,
       "celular": true,
       "rotulo": "Cliente"
     },
     {
       "id": "T4",
       "tipo": "toma",
-      "dur": 10,
+      "dur": 8,
       "celular": true,
       "rotulo": "Cliente"
     },
     {
       "id": "T5",
       "tipo": "toma",
-      "dur": 5,
+      "dur": 4,
       "celular": true,
       "rotulo": "Cliente"
     },
@@ -48,19 +48,19 @@
       "dur": 3,
       "estilo": "oscuro",
       "titulo": "Cobro REAL con CoDi vía Pey",
-      "texto": "$1.00"
+      "texto": "$0.01"
     },
     {
       "id": "G1",
       "tipo": "gustavo",
-      "dur": 15,
+      "dur": 7,
       "ancla": "fin",
-      "descripcion": "La app paga el anticipo con cobro real: aparece el QR de $1.00"
+      "descripcion": "La app paga el anticipo con cobro real: aparece el QR de $0.01"
     },
     {
       "id": "G2",
       "tipo": "gustavo",
-      "dur": 22,
+      "dur": 18,
       "ancla": "fin",
       "rotulo": "Mi banco",
       "descripcion": "Tu celular escanea el QR, autorizas y llega la notificación de CoDi"
@@ -68,14 +68,14 @@
     {
       "id": "G3",
       "tipo": "gustavo",
-      "dur": 15,
+      "dur": 8,
       "ancla": "inicio",
       "descripcion": "La app cambia sola a pago confirmado y abres el recibo"
     },
     {
       "id": "T6",
       "tipo": "toma",
-      "dur": 24,
+      "dur": 18,
       "celular": true,
       "rotulo": "Especialista"
     },
@@ -87,7 +87,7 @@
     {
       "id": "tarjeta-final",
       "tipo": "tarjeta",
-      "dur": 16,
+      "dur": 17,
       "estilo": "claro",
       "titulo": "Tramo",
       "texto": "tramo-ten.vercel.app/demo\nHackatón México 2026"
@@ -97,7 +97,7 @@
     {
       "n": 1,
       "inicio": 0,
-      "fin": 20,
+      "fin": 19,
       "tema": "El problema",
       "texto": [
         "En México, a un herrero o a un plomero se le contrata por WhatsApp, y se le paga en efectivo.",
@@ -108,8 +108,8 @@
     },
     {
       "n": 2,
-      "inicio": 20,
-      "fin": 65,
+      "inicio": 19,
+      "fin": 53,
       "tema": "La app del cliente",
       "texto": [
         "Por eso hicimos Tramo: contratas por etapas, y pagas conforme avanza el trabajo.",
@@ -123,12 +123,12 @@
     },
     {
       "n": 3,
-      "inicio": 65,
-      "fin": 120,
+      "inicio": 53,
+      "fin": 89,
       "tema": "El cobro real",
       "texto": [
         "Y ahora, un cobro de verdad.",
-        "Enciendo el cobro real, y Tramo le pide a Pey un cobro CoDi de un peso. Aparece el código QR.",
+        "Enciendo el cobro real, y Tramo le pide a Pey un cobro CoDi de un centavo. Aparece el código QR.",
         "En mi celular abro la app de mi banco, escaneo el código, y autorizo el pago.",
         "El dinero va directo de mi cuenta a la cuenta que cobra. Tramo nunca lo toca.",
         "Cuando el banco lo confirma, Pey le avisa a Tramo.",
@@ -137,8 +137,8 @@
     },
     {
       "n": 4,
-      "inicio": 120,
-      "fin": 154,
+      "inicio": 89,
+      "fin": 117,
       "tema": "El especialista y la integración",
       "texto": [
         "Del otro lado, el especialista ve que le cayó su pago, cuánto lleva cobrado, y cuánto le falta.",
@@ -151,8 +151,8 @@
     },
     {
       "n": 5,
-      "inicio": 154,
-      "fin": 170,
+      "inicio": 117,
+      "fin": 134,
       "tema": "Cierre",
       "texto": [
         "Funciona en web, como app y en Google Play, en prueba interna.",
